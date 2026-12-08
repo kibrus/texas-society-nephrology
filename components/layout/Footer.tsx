@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/lib/site";
+import { SubscribeForm } from "./SubscribeForm";
 
 // Pages where a "Become a member" call to action makes no sense (already
 // joining, signing in, or inside the member area).
@@ -104,15 +105,7 @@ export function Closing() {
             <div>
               <h3>Stay Informed</h3>
               <p>Subscribe to receive updates on events, news, and more.</p>
-              {/* PLACEHOLDER: no newsletter service is connected yet; this form
-                  does not send anywhere (same as before the redesign). */}
-              <form className="sub" onSubmit={(e) => e.preventDefault()}>
-                <label className="sr" htmlFor="footer-email">
-                  Email address
-                </label>
-                <input id="footer-email" type="email" placeholder="Enter your email" maxLength={254} autoComplete="email" />
-                <button type="submit">Subscribe</button>
-              </form>
+              <SubscribeForm />
             </div>
           </div>
           <div className="legal">

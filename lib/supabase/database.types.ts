@@ -126,6 +126,63 @@ export type Database = {
         }
         Relationships: []
       }
+      email_contacts: {
+        Row: {
+          audience: string
+          created_at: string
+          email: string
+          first_name: string | null
+          id: string
+          is_test: boolean
+          last_emailed_at: string | null
+          last_name: string | null
+          notes: string | null
+          profile_id: string | null
+          source: string
+          subscribed: boolean
+          subscribed_at: string | null
+          unsubscribe_token: string
+          unsubscribed_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          audience?: string
+          created_at?: string
+          email: string
+          first_name?: string | null
+          id?: string
+          is_test?: boolean
+          last_emailed_at?: string | null
+          last_name?: string | null
+          notes?: string | null
+          profile_id?: string | null
+          source?: string
+          subscribed?: boolean
+          subscribed_at?: string | null
+          unsubscribe_token?: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          email?: string
+          first_name?: string | null
+          id?: string
+          is_test?: boolean
+          last_emailed_at?: string | null
+          last_name?: string | null
+          notes?: string | null
+          profile_id?: string | null
+          source?: string
+          subscribed?: boolean
+          subscribed_at?: string | null
+          unsubscribe_token?: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       email_deliveries: {
         Row: {
           dedupe_key: string
