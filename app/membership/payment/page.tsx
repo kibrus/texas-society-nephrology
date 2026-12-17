@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
 import { Container, Icon } from "@/components/ui";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { getSessionContext } from "@/lib/auth";
 import { ensurePaymentClientSecret } from "@/lib/stripe/subscription";
 import { publicEnv } from "@/lib/env/public";
-import { TIER_OPTIONS } from "@/lib/membership";
+import { TIER_OPTIONS, type Tier } from "@/lib/membership";
+import { DUES_CENTS, usd } from "@/lib/symposium";
+import { getPendingJoinRegistration } from "@/lib/symposium-registrations";
 import { PaymentForm } from "./PaymentForm";
 
 export const metadata = { title: "Complete payment · TSN" };
@@ -17,14 +20,18 @@ export default async function PaymentPage() {
   if (!profile) redirect("/join");
   if (profile.membership_status === "active") redirect("/member");
 
-  const result = await ensurePaymentClientSecret(profile);
+  // Set when they chose "Join TSN" on the symposium form: pay both at once.
+  const registration = await getPendingJoinRegistration({ userId: profile.id });
+  const result = await ensurePaymentClientSecret(profile, registration);
   if ("alreadyActive" in result) redirect("/member");
 
   const tier = TIER_OPTIONS.find((t) => t.value === profile.tier);
+  const duesCents = DUES_CENTS[profile.tier as Tier];
   const returnUrl = `${publicEnv.NEXT_PUBLIC_SITE_URL}/membership/payment/return`;
 
   return (
     <div>
+      <ScrollToTop />
       <Container className="py-14 lg:py-20">
         <div className="mx-auto max-w-lg">
           {/* Heading */}
@@ -36,7 +43,9 @@ export default async function PaymentPage() {
               Complete your payment
             </h1>
             <p className="mx-auto mt-3 max-w-sm text-[16px] leading-relaxed text-slate">
-              Enter your card details to activate your TSN membership.
+              {registration
+                ? "Enter your card details to activate your TSN membership and register for the 2027 Annual Symposium."
+                : "Enter your card details to activate your TSN membership."}
             </p>
           </div>
 
@@ -56,10 +65,29 @@ export default async function PaymentPage() {
                 <div className="text-[14px] text-slate">per year</div>
               </div>
             </div>
+            {registration && (
+              <>
+                <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-5 sm:px-7">
+                  <div>
+                    <div className="text-[16px] font-semibold text-navy">2027 Annual Symposium ticket</div>
+                    <div className="text-[14px] text-slate">Member rate, one-time</div>
+                  </div>
+                  <div className="text-[22px] font-bold text-navy">
+                    {registration.ticket_cents === 0 ? "Free" : usd(registration.ticket_cents)}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-5 sm:px-7">
+                  <div className="text-[16px] font-semibold text-navy">Total today</div>
+                  <div className="text-[24px] font-bold text-navy">
+                    {usd(duesCents + registration.ticket_cents)}
+                  </div>
+                </div>
+              </>
+            )}
             <div className="flex items-start gap-2.5 border-t border-line bg-surface-2 px-6 py-3.5 sm:px-7">
               <Icon name="clock" size={16} className="mt-0.5 flex-shrink-0 text-navy" />
               <span className="text-[14px] text-slate">
-                Renews automatically each year. Cancel anytime from your account.
+                {registration ? `Membership renews automatically each year at ${usd(duesCents)}.` : "Renews automatically each year."} Cancel anytime from your account.
               </span>
             </div>
           </div>
@@ -77,10 +105,14 @@ export default async function PaymentPage() {
               </div>
             ) : (
               <>
-                <PaymentForm clientSecret={result.clientSecret} returnUrl={returnUrl} />
+                <PaymentForm
+                  clientSecret={result.clientSecret}
+                  returnUrl={returnUrl}
+                  label={registration ? `Pay ${usd(duesCents + registration.ticket_cents)}` : undefined}
+                />
                 <p className="mt-5 text-[14px] leading-relaxed text-slate">
                   By providing your card information, you allow Texas Society of
-                  Nephrology sandbox to charge your card for the amount above and
+                  Nephrology to charge your card for the amount above and
                   to automatically renew your membership each year until you
                   cancel. You can cancel automatic renewal anytime from your
                   account.

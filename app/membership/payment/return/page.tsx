@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Button, Container, Icon } from "@/components/ui";
 import { getSessionContext } from "@/lib/auth";
 import { stripe } from "@/lib/stripe/server";
+import { getRegistrationBySubscription } from "@/lib/symposium-registrations";
 
 export const metadata = { title: "Payment status · TSN" };
 
@@ -38,6 +39,11 @@ export default async function PaymentReturnPage({
 
   const succeeded = status === "succeeded" || status === "processing";
 
+  // Joined through symposium registration: this payment also covered the ticket.
+  const registration = succeeded
+    ? await getRegistrationBySubscription(profile.stripe_subscription_id)
+    : null;
+
   return (
     <div>
       <Container className="py-16 lg:py-24">
@@ -56,11 +62,12 @@ export default async function PaymentReturnPage({
                 </svg>
               </div>
               <h1 className="font-serif text-[clamp(1.7rem,2.6vw,2.1rem)] font-bold leading-tight text-navy">
-                Payment received
+                {registration ? "You are registered for the symposium." : "Payment received"}
               </h1>
               <p className="mx-auto mt-3 max-w-sm text-[16px] leading-relaxed text-slate">
-                Thanks for joining TSN. Your membership is being activated. This
-                usually takes just a few moments.
+                {registration
+                  ? "More details will be shared soon. Welcome to TSN. Your membership is active."
+                  : "Thanks for joining TSN. Your membership is being activated. This usually takes just a few moments."}
               </p>
               <div className="mt-7 flex flex-col items-center gap-4">
                 <Button href="/member" arrow className="w-full">

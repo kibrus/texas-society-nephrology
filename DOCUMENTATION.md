@@ -27,7 +27,7 @@
 
 ## 1. Overview
 
-This is the Phase 1 build of the Texas Society of Nephrology (TSN) website — a public-facing site that presents the society, its annual meeting, news, resources, and membership information to physicians, fellows, and kidney care professionals across Texas.
+This is the Phase 1 build of the Texas Society of Nephrology (TSN) website — a public-facing site that presents the society, its annual symposium, news, resources, and membership information to physicians, fellows, and kidney care professionals across Texas.
 
 Phase 1 deliberately contains **no login, no payments, and no database**. All content is stored as text files in the codebase. This keeps the build fast, cheap to host, and simple to maintain. Features that require accounts and payment processing — member login, online dues, event registration, abstract submission — are scoped to later phases and appear in the navigation as "coming soon" placeholders so the site's structure is complete from day one.
 
@@ -44,7 +44,7 @@ The audience for this document is whoever maintains or extends the site: the dev
 | Homepage | Hero, four pillars, latest news, upcoming events, partner rail, join CTA |
 | About | Mission, leadership, corporate partners, contact |
 | Membership | Why join, tier comparison (informational) |
-| Annual Meeting | Overview, schedule |
+| Annual Symposium | Overview, schedule |
 | Resources | Clinical resources, education & CME |
 | News | News index + individual article pages |
 | Careers | Curated job board |
@@ -103,7 +103,7 @@ txsn-website/
 │   │   ├── page.tsx              # /membership (why join)
 │   │   ├── tiers/page.tsx        # /membership/tiers
 │   │   └── join/page.tsx         # Phase 2 placeholder
-│   ├── annual-meeting/
+│   ├── annual-symposium/
 │   │   ├── page.tsx              # Overview
 │   │   ├── schedule/page.tsx     # Timeline schedule
 │   │   ├── abstracts/page.tsx    # Phase 3 placeholder
@@ -166,10 +166,10 @@ In the Next.js App Router, every folder inside `app/` becomes a URL, and the `pa
 | `/membership` | Why join | 1 | Benefit grid |
 | `/membership/tiers` | Tier comparison | 1 | Trainee vs Full |
 | `/membership/join` | Join / renew | 2 | "Coming soon" placeholder |
-| `/annual-meeting` | Overview | 1 | Lists all events |
-| `/annual-meeting/schedule` | Schedule | 1 | Timeline from `lib/site.ts` |
-| `/annual-meeting/abstracts` | Abstract submission | 3 | "Coming soon" placeholder |
-| `/annual-meeting/register` | Register | 3 | "Coming soon" placeholder |
+| `/annual-symposium` | Overview | 1 | Lists all events |
+| `/annual-symposium/schedule` | Schedule | 1 | Timeline from `lib/site.ts` |
+| `/annual-symposium/abstracts` | Abstract submission | 3 | "Coming soon" placeholder |
+| `/annual-symposium/register` | Register | 3 | "Coming soon" placeholder |
 | `/resources` | Resources overview | 1 | Links to sub-pages |
 | `/resources/clinical` | Clinical resources | 1 | Document list (placeholder) |
 | `/resources/education` | Education & CME | 1 | Webinar list |
@@ -248,7 +248,7 @@ Event description in Markdown.
 
 ### Editing site data
 
-Navigation, leadership, corporate partners, membership tiers, and the annual-meeting schedule are not MDX — they live in `lib/site.ts` as structured data. To change a board member, a partner, or a schedule slot, edit that file. It is heavily commented and uses plain arrays of objects.
+Navigation, leadership, corporate partners, membership tiers, and the annual-symposium schedule are not MDX — they live in `lib/site.ts` as structured data. To change a board member, a partner, or a schedule slot, edit that file. It is heavily commented and uses plain arrays of objects.
 
 ---
 
@@ -411,7 +411,7 @@ The placeholder pages at `/membership/join` and `/resources/member` become the r
 - Abstract submission portal with admin review workflow
 - Expanded job board with employer self-submission
 
-The placeholder pages at `/annual-meeting/register` and `/annual-meeting/abstracts` become the real flows.
+The placeholder pages at `/annual-symposium/register` and `/annual-symposium/abstracts` become the real flows.
 
 ### Data model (arrives Phase 2/3)
 

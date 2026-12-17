@@ -10,6 +10,10 @@ export const stripe = new Stripe(serverEnv.STRIPE_SECRET_KEY, {
   typescript: true,
 });
 
+// True only with live Stripe keys (the public site). Staging/local use sandbox
+// keys but share the database, so records are tagged with this.
+export const STRIPE_LIVEMODE = !serverEnv.STRIPE_SECRET_KEY.includes("_test_");
+
 // The recurring price a subscription is created against, per self-selected tier.
 // [PROD] Swap STRIPE_PRICE_* to the live price IDs in the production env.
 export const TIER_PRICE_IDS: Record<Tier, string> = {

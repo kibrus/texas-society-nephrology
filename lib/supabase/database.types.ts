@@ -204,6 +204,78 @@ export type Database = {
         }
         Relationships: []
       }
+      symposium_registrations: {
+        Row: {
+          city: string | null
+          created_at: string
+          dues_cents: number
+          email: string
+          event_slug: string
+          first_name: string
+          id: string
+          last_name: string
+          livemode: boolean
+          membership_choice: string
+          paid_at: string | null
+          phone: string
+          role: string
+          state: string | null
+          status: string
+          stripe_payment_intent_id: string | null
+          stripe_subscription_id: string | null
+          ticket_cents: number
+          updated_at: string
+          user_id: string | null
+          zip: string | null
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          dues_cents?: number
+          email: string
+          event_slug: string
+          first_name: string
+          id?: string
+          last_name: string
+          livemode: boolean
+          membership_choice: string
+          paid_at?: string | null
+          phone: string
+          role: string
+          state?: string | null
+          status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_subscription_id?: string | null
+          ticket_cents: number
+          updated_at?: string
+          user_id?: string | null
+          zip?: string | null
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          dues_cents?: number
+          email?: string
+          event_slug?: string
+          first_name?: string
+          id?: string
+          last_name?: string
+          livemode?: boolean
+          membership_choice?: string
+          paid_at?: string | null
+          phone?: string
+          role?: string
+          state?: string | null
+          status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_subscription_id?: string | null
+          ticket_cents?: number
+          updated_at?: string
+          user_id?: string | null
+          zip?: string | null
+        }
+        Relationships: []
+      }
       signup_drafts: {
         Row: {
           created_at: string

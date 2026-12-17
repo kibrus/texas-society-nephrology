@@ -1,16 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLink, Button, Container, Icon, Status } from "@/components/ui";
-import { annualMeeting, callForAbstracts } from "@/lib/site";
+import { annualSymposium, callForAbstracts } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
 import { programHighlights, splitSession, startTime } from "./program";
 import styles from "./am.module.css";
 
-export const metadata = { title: "Annual Meeting · TSN" };
+export const metadata = { title: "Annual Symposium · TSN" };
 
-export default function AnnualMeetingPage() {
-  const past = isPastDate(annualMeeting.isoDate);
-  const deadlinePassed = isPastDate(callForAbstracts.deadlineIso);
+export default function AnnualSymposiumPage() {
+  const past = isPastDate(annualSymposium.isoDate);
+  const hasSchedule = annualSymposium.schedule.length > 0;
   const highlights = programHighlights();
 
   return (
@@ -43,28 +43,33 @@ export default function AnnualMeetingPage() {
                 </Status>
               )}
             </div>
-            <h1 className="mt-3">{annualMeeting.title}</h1>
+            <h1 className="mt-3">{annualSymposium.fullTitle}</h1>
             <div className={styles.facts}>
               <span>
                 <Icon name="calendar" size={17} className="mt-[3px] shrink-0" />
-                {annualMeeting.dateLabel} · {annualMeeting.timeLabel}
+                {annualSymposium.dateLabel} · {annualSymposium.timeLabel}
               </span>
               <span>
                 <Icon name="pin" size={17} className="mt-[3px] shrink-0" />
-                {annualMeeting.location}
+                <span>
+                  {annualSymposium.venueAnticipated && "Anticipated venue: "}
+                  {annualSymposium.location}
+                </span>
               </span>
             </div>
-            <p className={styles.lede}>{annualMeeting.summary}</p>
+            <p className={styles.lede}>{annualSymposium.summary}</p>
             <div className={styles.ctas}>
-              <Button href="/annual-meeting/schedule" variant="white" arrow>
-                Full schedule
-              </Button>
               {!past && (
-                <Button href="/annual-meeting/register" variant="glass">
+                <Button href="/annual-symposium/register" variant="white" arrow>
                   Register
                 </Button>
               )}
-              <Button href="/annual-meeting/abstracts" variant="glass">
+              {hasSchedule && (
+                <Button href="/annual-symposium/schedule" variant="glass">
+                  Full schedule
+                </Button>
+              )}
+              <Button href="/annual-symposium/abstracts" variant="glass">
                 Call for abstracts
               </Button>
             </div>
@@ -97,10 +102,14 @@ export default function AnnualMeetingPage() {
             <div>
               <h2 className="h-display rv">Program at a glance</h2>
               <p className="rv mt-4 max-w-xl text-[17.5px] leading-relaxed text-slate">
-                {annualMeeting.eventName}. {annualMeeting.dateLabel}, {annualMeeting.timeLabel}.
+                {hasSchedule
+                  ? `${annualSymposium.dateLabel}, ${annualSymposium.timeLabel}.`
+                  : "Program and details coming soon."}
               </p>
+              {hasSchedule && (
+              <>
               <ol className="mt-8 grid gap-2.5">
-                {annualMeeting.schedule.map((slot, i) => (
+                {annualSymposium.schedule.map((slot, i) => (
                   <li
                     key={slot.time}
                     className="card-line rv grid gap-1 px-5 py-4 sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-5"
@@ -112,7 +121,25 @@ export default function AnnualMeetingPage() {
                 ))}
               </ol>
               <div className="rv mt-6">
-                <ArrowLink href="/annual-meeting/schedule">View the full schedule</ArrowLink>
+                <ArrowLink href="/annual-symposium/schedule">View the full schedule</ArrowLink>
+              </div>
+              </>
+              )}
+              <div className="card-line rv mt-10 p-6 sm:p-7">
+                <h2 className="font-serif text-[1.35rem] font-bold leading-snug text-navy">
+                  Exhibit or sponsor
+                </h2>
+                <p className="mt-2 text-[16px] leading-relaxed text-slate">
+                  If you would like to exhibit or sponsor the Texas Society of Nephrology Annual
+                  Symposium, please contact us at{" "}
+                  <a
+                    href="mailto:contact@txsocietyofnephrology.org"
+                    className="break-words font-semibold text-navy underline underline-offset-4"
+                  >
+                    contact@txsocietyofnephrology.org
+                  </a>
+                  .
+                </p>
               </div>
             </div>
 
@@ -138,10 +165,12 @@ export default function AnnualMeetingPage() {
                   <span>
                     <span className="font-semibold">Deadline:</span> {callForAbstracts.deadlineLabel}
                   </span>
-                  {deadlinePassed && <Status tone="past">Closed</Status>}
+                  {callForAbstracts.open && isPastDate(callForAbstracts.deadlineIso) && (
+                    <Status tone="past">Closed</Status>
+                  )}
                 </div>
                 <div className="mt-6">
-                  <ArrowLink href="/annual-meeting/abstracts">Submission guidelines</ArrowLink>
+                  <ArrowLink href="/annual-symposium/abstracts">Submission guidelines</ArrowLink>
                 </div>
               </div>
             </article>

@@ -15,7 +15,7 @@ const QUICK_LINKS = [
   { label: "Membership", href: "/membership" },
   { label: "Resources", href: "/resources" },
   { label: "Events", href: "/events" },
-  { label: "Annual Meeting", href: "/annual-meeting" },
+  { label: "Annual Symposium", href: "/annual-symposium" },
 ];
 
 const RESOURCE_LINKS = [

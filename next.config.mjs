@@ -55,7 +55,12 @@ const nextConfig = {
   },
   async redirects() {
     // /join is now the canonical signup entry; keep old links working.
-    return [{ source: "/membership/join", destination: "/join", permanent: true }];
+    return [
+      { source: "/membership/join", destination: "/join", permanent: true },
+      // The Annual Meeting became the Annual Symposium; keep old links working.
+      { source: "/annual-meeting", destination: "/annual-symposium", statusCode: 301 },
+      { source: "/annual-meeting/:path*", destination: "/annual-symposium/:path*", statusCode: 301 },
+    ];
   },
 };
 export default nextConfig;

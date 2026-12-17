@@ -1,6 +1,6 @@
-import { annualMeeting } from "@/lib/site";
+import { annualSymposium, type SymposiumSlot } from "@/lib/site";
 
-export type Slot = (typeof annualMeeting.schedule)[number];
+export type Slot = SymposiumSlot;
 
 // "When the Kidneys Fail, the Brain Pays – Dr. Jochen Reiser" → title + speaker.
 export function splitSession(session: string): { title: string; speaker?: string } {
@@ -16,7 +16,7 @@ export function startTime(time: string): string {
 
 // Talks with a named speaker, excluding the opening plenary.
 export function programHighlights(): Slot[] {
-  return annualMeeting.schedule.filter(
+  return annualSymposium.schedule.filter(
     (s) => s.track !== "Plenary" && Boolean(splitSession(s.session).speaker),
   );
 }

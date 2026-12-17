@@ -6,7 +6,7 @@ import styles from "./events.module.css";
 
 export const EVENT_FALLBACK_IMAGE = "/images/site/events/fallback.webp";
 
-// Where an event links to (some events, e.g. the Annual Meeting, have their own page).
+// Where an event links to (some events, e.g. the Annual Symposium, have their own page).
 export function eventHref(e: EventItem): string {
   return e.href ?? `/events/${e.slug}`;
 }

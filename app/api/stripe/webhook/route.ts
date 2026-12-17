@@ -9,6 +9,7 @@ import {
   paymentFailedEmail,
   adminNewMemberEmail,
 } from "@/lib/email/templates";
+import { completeRegistration, completeTicketPayment } from "@/lib/symposium-registrations";
 
 // Stripe webhook endpoint. This is the ONLY place membership is activated or
 // renewed — never trust the browser. Signature is verified against the raw
@@ -74,6 +75,10 @@ export async function POST(req: Request) {
       case "invoice.paid":
         await handleInvoicePaid(event.data.object as Stripe.Invoice);
         break;
+      case "payment_intent.succeeded":
+        // One-time symposium tickets. Ignores dues payments (no registration_id).
+        await completeTicketPayment(event.data.object as Stripe.PaymentIntent);
+        break;
       case "invoice.payment_failed":
         await handleInvoicePaymentFailed(event.data.object as Stripe.Invoice);
         break;
@@ -84,7 +89,8 @@ export async function POST(req: Request) {
         // Unhandled event types are acknowledged so Stripe stops retrying.
         break;
     }
-  } catch {
+  } catch (e) {
+    console.error(`[webhook] ${event.type} failed:`, (e as Error).message);
     // Processing failed after we claimed the event — release the claim so
     // Stripe's retry can reprocess it, and signal failure.
     await admin.from("stripe_events").delete().eq("id", event.id);
@@ -116,7 +122,14 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
   const isNewMember = profile.membership_status !== "active";
 
   // Coverage window comes from the invoice line, not the browser.
-  const line = invoice.lines?.data?.[0];
+  // Use the dues line specifically: the first invoice may also carry a one-time
+  // symposium ticket, whose "period" is just today.
+  const lines = invoice.lines?.data ?? [];
+  const line = lines.find((l) => l.parent?.type === "subscription_item_details");
+  if (!line) return; // Not a dues invoice — never activates a membership.
+  const ticketCents = lines
+    .filter((l) => l.parent?.type !== "subscription_item_details")
+    .reduce((sum, l) => sum + l.amount, 0);
   const periodStart = line?.period?.start ? toDate(line.period.start) : null;
   const periodEnd = line?.period?.end ? toDate(line.period.end) : null;
 
@@ -154,12 +167,21 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
     );
   }
 
+  // Joined through symposium registration: the ticket was paid on this invoice.
+  const subscriptionId = customerIdOf(invoice.parent?.subscription_details?.subscription);
+  if (invoice.billing_reason === "subscription_create" && subscriptionId) {
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+    const registrationId = subscription.metadata.registration_id;
+    if (registrationId) await completeRegistration(registrationId);
+  }
+
   // Welcome / renewal receipt. Deduped on the invoice id so a redelivery or a
   // reclaimed event won't email twice. Best-effort — never blocks activation.
   const receipt = receiptEmail({
     firstName: profile.first_name,
     tier: profile.tier,
     amountCents: invoice.amount_paid ?? 0,
+    ticketCents,
     periodEnd,
     invoiceUrl: invoice.hosted_invoice_url ?? null,
   });
@@ -185,6 +207,7 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
       profession: profile.profession,
       tier: profile.tier,
       amountCents: invoice.amount_paid ?? 0,
+      ticketCents,
       activeUntil: periodEnd,
       invoiceUrl: invoice.hosted_invoice_url ?? null,
     });
@@ -258,5 +281,7 @@ async function handleSubscriptionCanceled(subscription: Stripe.Subscription) {
   await admin
     .from("profiles")
     .update({ membership_status: "cancelled", cancel_at_period_end: false })
-    .eq("stripe_customer_id", customerId);
+    .eq("stripe_customer_id", customerId)
+    // Ignore old subscriptions that were replaced by a newer one.
+    .or(`stripe_subscription_id.is.null,stripe_subscription_id.eq.${subscription.id}`);
 }

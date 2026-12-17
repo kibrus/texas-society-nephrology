@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLink, Button, Container, DateTile, Icon, MetaRow, RiseWords, SectionHead } from "@/components/ui";
-import { annualMeeting, pillars } from "@/lib/site";
+import { annualSymposium, pillars } from "@/lib/site";
 import {
   type EventItem,
   type NewsPost,
@@ -21,7 +21,7 @@ const FALLBACK = "/images/site/events/fallback.webp";
 // "III at Wolfgang Puck, …, Houston, TX 77030" → "Houston"
 function cityOf(location: string): string {
   const parts = location.split(",").map((p) => p.trim());
-  const stateIdx = parts.findIndex((p) => /^TX\b/.test(p));
+  const stateIdx = parts.findIndex((p) => /^(TX|Texas)\b/.test(p));
   if (stateIdx > 0) return parts[stateIdx - 1];
   return parts[0] ?? location;
 }
@@ -39,7 +39,7 @@ function shortPlace(location: string): string {
 }
 
 function eventHref(e: EventItem) {
-  return `/events/${e.slug}`;
+  return e.href ?? `/events/${e.slug}`;
 }
 
 function longDate(e: EventItem): string {
@@ -94,8 +94,8 @@ export function Hero() {
           <Button href="/join" variant="white" arrow>
             Become a member
           </Button>
-          <Button href="/annual-meeting" variant="glass">
-            2026 Annual Meeting
+          <Button href="/annual-symposium" variant="glass">
+            2027 Annual Symposium
           </Button>
         </div>
       </Container>
@@ -210,7 +210,7 @@ const pillarExtras: Record<string, { img: string; alt: string; href: string; cta
   Research: {
     img: "/images/site/home/pillar-research.webp",
     alt: "A scientist pipetting samples in a laboratory",
-    href: "/annual-meeting/abstracts",
+    href: "/annual-symposium/abstracts",
     cta: "Abstract submission",
   },
 };
@@ -263,11 +263,11 @@ export function Pillars() {
   );
 }
 
-/* ---------- 5. Annual Meeting band ---------- */
+/* ---------- 5. Annual Symposium band ---------- */
 
-export function AnnualMeetingBand() {
-  const past = isPastDate(annualMeeting.isoDate);
-  const highlights = annualMeeting.schedule
+export function AnnualSymposiumBand() {
+  const past = isPastDate(annualSymposium.isoDate);
+  const highlights = annualSymposium.schedule
     .map((row) => {
       const [title, speaker] = row.session.split(" – ");
       return { time: row.time.split(" – ")[0], title, speaker };
@@ -283,26 +283,33 @@ export function AnnualMeetingBand() {
         <div className="rv">
           {past && <span className={s.chip}>Past event</span>}
           <h2 id="am-title" className={s.amTitle}>
-            {annualMeeting.title}
+            {annualSymposium.title}
           </h2>
           <div className={s.amFacts}>
             <span>
               <Icon name="calendar" size={17} />
-              {annualMeeting.dateLabel} · {annualMeeting.timeLabel}
+              {annualSymposium.dateLabel} · {annualSymposium.timeLabel}
             </span>
             <span>
               <Icon name="pin" size={17} />
-              {shortPlace(annualMeeting.location)}
+              {shortPlace(annualSymposium.location)}
+              {annualSymposium.venueAnticipated && " (anticipated venue)"}
             </span>
           </div>
-          <p className={s.amLede}>{annualMeeting.summary}</p>
+          <p className={s.amLede}>{annualSymposium.summary}</p>
           <div className={s.amCtas}>
-            <Button href="/annual-meeting" variant="white" arrow>
-              Review program
+            <Button href="/annual-symposium" variant="white" arrow>
+              {past ? "Review program" : "Learn more"}
             </Button>
-            <Button href="/annual-meeting/schedule" variant="glass">
-              Schedule
-            </Button>
+            {past ? (
+              <Button href="/annual-symposium/schedule" variant="glass">
+                Schedule
+              </Button>
+            ) : (
+              <Button href="/annual-symposium/register" variant="glass">
+                Register
+              </Button>
+            )}
           </div>
         </div>
         {highlights.length > 0 && (

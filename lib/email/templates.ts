@@ -1,6 +1,7 @@
 import "server-only";
 import { publicEnv } from "@/lib/env/public";
 import { TIER_LABELS, PROFESSION_LABELS } from "@/lib/membership";
+import { annualSymposium } from "@/lib/site";
 
 // Plain, inline-styled transactional emails. Kept intentionally simple (no
 // external template engine) — these render reliably across mail clients.
@@ -36,6 +37,7 @@ function layout(opts: {
   heading: string;
   bodyHtml: string;
   button?: { label: string; url: string };
+  footer?: string;
 }): string {
   const button = opts.button
     ? `<p style="margin:24px 0;">
@@ -55,34 +57,54 @@ function layout(opts: {
         ${button}
       </div>
       <p style="font-size:12px;color:#8a9797;margin-top:20px;">
-        You received this email because you have a TSN membership account.
+        ${escapeHtml(opts.footer ?? "You received this email because you have a TSN membership account.")}
       </p>
     </div>
   </body>
 </html>`;
 }
 
+// Label/value table used by the detail emails.
+function rowsHtml(rows: [string, string][]): string {
+  return `<table style="width:100%;font-size:14px;border-collapse:collapse;margin:16px 0;">${rows
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:6px 12px 6px 0;color:#5b6b6b;vertical-align:top;">${escapeHtml(k)}</td><td style="padding:6px 0;text-align:right;font-weight:600;">${escapeHtml(v)}</td></tr>`,
+    )
+    .join("")}</table>`;
+}
+
+// Splits a combined dues + symposium ticket payment into separate rows.
+function paymentRows(amountCents: number, ticketCents: number): [string, string][] {
+  if (ticketCents <= 0) return [["Amount paid", formatUsd(amountCents)]];
+  return [
+    ["Membership dues", formatUsd(amountCents - ticketCents)],
+    ["2027 Symposium ticket", formatUsd(ticketCents)],
+    ["Total paid", formatUsd(amountCents)],
+  ];
+}
+
 // Sent on invoice.paid — first activation and every yearly renewal.
 export function receiptEmail(args: {
   firstName: string;
   tier: string;
-  amountCents: number;
+  amountCents: number; // everything paid on the invoice
+  ticketCents: number; // the part that was a symposium ticket (usually 0)
   periodEnd: string | null;
   invoiceUrl: string | null;
 }): Email {
   const tierLabel = TIER_LABELS[args.tier] ?? args.tier;
-  const amount = formatUsd(args.amountCents);
-  const until = formatDate(args.periodEnd);
+  const rows: [string, string][] = [
+    ["Tier", tierLabel],
+    ...paymentRows(args.amountCents, args.ticketCents),
+    ["Active through", formatDate(args.periodEnd)],
+  ];
   const subject = "Your TSN membership is active — payment receipt";
 
   const bodyHtml = `
     <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Hi ${escapeHtml(args.firstName)},</p>
     <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Thank you for your payment. Your TSN membership is active.</p>
-    <table style="width:100%;font-size:14px;border-collapse:collapse;margin:16px 0;">
-      <tr><td style="padding:6px 0;color:#5b6b6b;">Tier</td><td style="padding:6px 0;text-align:right;font-weight:600;">${escapeHtml(tierLabel)}</td></tr>
-      <tr><td style="padding:6px 0;color:#5b6b6b;">Amount paid</td><td style="padding:6px 0;text-align:right;font-weight:600;">${amount}</td></tr>
-      <tr><td style="padding:6px 0;color:#5b6b6b;">Active through</td><td style="padding:6px 0;text-align:right;font-weight:600;">${until}</td></tr>
-    </table>`;
+    ${rowsHtml(rows)}`;
 
   const html = layout({
     heading: "Payment received",
@@ -97,9 +119,7 @@ export function receiptEmail(args: {
     "",
     "Thank you for your payment. Your TSN membership is active.",
     "",
-    `Tier: ${tierLabel}`,
-    `Amount paid: ${amount}`,
-    `Active through: ${until}`,
+    ...rows.map(([k, v]) => `${k}: ${v}`),
     "",
     args.invoiceUrl ? `View invoice: ${args.invoiceUrl}` : `Account: ${SITE}/member`,
   ].join("\n");
@@ -118,6 +138,7 @@ export function adminNewMemberEmail(args: {
   profession: string;
   tier: string;
   amountCents: number;
+  ticketCents: number;
   activeUntil: string | null;
   invoiceUrl: string | null; // Stripe hosted invoice/receipt (same as the member's)
 }): Email {
@@ -130,20 +151,13 @@ export function adminNewMemberEmail(args: {
     ["Phone", args.phone || "—"],
     ["Profession", professionLabel],
     ["Membership tier", tierLabel],
-    ["Amount paid", formatUsd(args.amountCents)],
+    ...paymentRows(args.amountCents, args.ticketCents),
     ["Active through", formatDate(args.activeUntil)],
   ];
   const subject = `New TSN member: ${fullName}`;
   const bodyHtml = `
     <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">A new member has completed payment and been activated. Their registration details:</p>
-    <table style="width:100%;font-size:14px;border-collapse:collapse;margin:16px 0;">
-      ${rows
-        .map(
-          ([k, v]) =>
-            `<tr><td style="padding:6px 0;color:#5b6b6b;">${escapeHtml(k)}</td><td style="padding:6px 0;text-align:right;font-weight:600;">${escapeHtml(v)}</td></tr>`,
-        )
-        .join("")}
-    </table>`;
+    ${rowsHtml(rows)}`;
   const html = layout({
     heading: "New member activated",
     bodyHtml,
@@ -257,4 +271,92 @@ export function cancellationEmail(args: {
     `Account: ${SITE}/member`,
   ].join("\n");
   return { subject, html, text };
+}
+
+type SymposiumDetails = {
+  firstName: string;
+  lastName: string;
+  roleLabel: string;
+  ticketCents: number;
+  duesCents: number;
+};
+
+// Ticket confirmation, sent to everyone who registers for the symposium.
+export function symposiumTicketEmail(args: SymposiumDetails): Email {
+  const message = `You are registered for the ${annualSymposium.fullTitle.replace(" – ", " ")} on ${annualSymposium.dateLabel}. More details will be shared soon.`;
+  const payment: [string, string][] =
+    args.duesCents > 0
+      ? [
+          ["Symposium ticket", formatUsd(args.ticketCents)],
+          ["TSN membership dues", formatUsd(args.duesCents)],
+          ["Total paid", formatUsd(args.ticketCents + args.duesCents)],
+        ]
+      : [["Amount paid", formatUsd(args.ticketCents)]];
+  const rows: [string, string][] = [
+    ["Name", `${args.firstName} ${args.lastName}`],
+    ["Role", args.roleLabel],
+    ...payment,
+    ["Date", annualSymposium.dateLabel],
+    [annualSymposium.venueAnticipated ? "Anticipated venue" : "Venue", annualSymposium.location],
+  ];
+  const html = layout({
+    heading: "You are registered",
+    bodyHtml: `
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Hi ${escapeHtml(args.firstName)},</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">${escapeHtml(message)}</p>
+    ${rowsHtml(rows)}`,
+    button: { label: "View the symposium page", url: `${SITE}/annual-symposium` },
+    footer: "You received this email because you registered for the TSN Annual Symposium.",
+  });
+  const text = [
+    `Hi ${args.firstName},`,
+    "",
+    message,
+    "",
+    ...rows.map(([k, v]) => `${k}: ${v}`),
+    "",
+    `Symposium page: ${SITE}/annual-symposium`,
+  ].join("\n");
+  return { subject: `You are registered: TSN ${annualSymposium.title}`, html, text };
+}
+
+// Internal notice for each registration. The full list is attached as a CSV.
+export function symposiumStaffEmail(
+  args: SymposiumDetails & {
+    email: string;
+    phone: string;
+    place: string;
+    membership: string;
+    duplicate: boolean;
+    test: boolean;
+    total: number;
+  },
+): Email {
+  const name = `${args.firstName} ${args.lastName}`;
+  const intro = args.duplicate
+    ? "This person paid, but this email was already registered. Please check Stripe and decide whether to refund the second payment. This payment is not in the attached list."
+    : `New symposium registration. Total registered so far: ${args.total}. The full list is attached and opens in Excel or Google Sheets.`;
+  const dues: [string, string][] =
+    args.duesCents > 0 ? [["Membership dues", formatUsd(args.duesCents)]] : [];
+  const rows: [string, string][] = [
+    ["Name", name],
+    ["Email", args.email],
+    ["Phone", args.phone],
+    ["Role", args.roleLabel],
+    ["Membership", args.membership],
+    ["City / state / ZIP", args.place || "—"],
+    ["Ticket", formatUsd(args.ticketCents)],
+    ...dues,
+    ["Total paid", formatUsd(args.ticketCents + args.duesCents)],
+  ];
+  const label = args.duplicate ? "Paid twice, please review" : "New symposium registration";
+  return {
+    subject: `${args.test ? "[TEST] " : ""}${label}: ${name}`,
+    html: layout({
+      heading: args.duplicate ? "Duplicate symposium payment" : "New symposium registration",
+      bodyHtml: `<p style="font-size:14px;line-height:1.6;margin:0 0 12px;">${escapeHtml(intro)}</p>${rowsHtml(rows)}`,
+      footer: "You received this email because you are on the TSN symposium staff list.",
+    }),
+    text: [intro, "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n"),
+  };
 }

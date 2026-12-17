@@ -3,7 +3,7 @@ import {
   Hero,
   ActionBar,
   Pillars,
-  AnnualMeetingBand,
+  AnnualSymposiumBand,
   EventsSection,
   NewsRow,
   Divider,
@@ -34,7 +34,7 @@ export default function HomePage() {
       <ActionBar next={next} />
       <PartnerStrip />
       <Pillars />
-      <AnnualMeetingBand />
+      <AnnualSymposiumBand />
       <EventsSection next={next} upcoming={upcoming} past={past} />
       <NewsRow posts={news} />
       <Divider />

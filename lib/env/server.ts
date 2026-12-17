@@ -29,6 +29,9 @@ const ServerEnvSchema = z.object({
   // Comma-separated list of admin addresses notified when a new member
   // activates. Unset = feature off. e.g. "a@x.org,b@x.org"
   MEMBER_NOTIFICATION_EMAILS: z.string().optional(),
+  // Same format: who gets each symposium registration + the attached list.
+  // Falls back to MEMBER_NOTIFICATION_EMAILS.
+  SYMPOSIUM_NOTIFICATION_EMAILS: z.string().optional(),
 });
 
 const parsed = ServerEnvSchema.safeParse(process.env);

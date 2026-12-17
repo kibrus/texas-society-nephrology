@@ -6,11 +6,11 @@ export const metadata = { title: "Membership · TSN" };
 
 const benefits = [
   { icon: "school", title: "Education & CME", body: "Year-round webinars and accredited content to stay current." },
-  { icon: "calendar", title: "Event discounts", body: "Reduced registration for the annual meeting and paid events." },
+  { icon: "calendar", title: "Event discounts", body: "Reduced registration for the annual symposium and paid events." },
   { icon: "users", title: "Community", body: "Mentorship and connection with peers across Texas." },
   { icon: "speakerphone", title: "A unified voice", body: "Add your weight to advocacy on the issues that matter." },
   { icon: "file", title: "Member resources", body: "Access to clinical and educational materials." },
-  { icon: "research", title: "Research platform", body: "Submit abstracts and present at the annual meeting." },
+  { icon: "research", title: "Research platform", body: "Submit abstracts and present at the annual symposium." },
 ];
 
 export default function MembershipPage() {

@@ -9,6 +9,7 @@ type SendArgs = {
   subject: string;
   html: string;
   text: string;
+  attachments?: { filename: string; content: Buffer }[];
 };
 
 // Sends one transactional email exactly once per dedupeKey. Claims the key in
@@ -36,14 +37,17 @@ export async function sendTransactionalEmail(args: SendArgs): Promise<void> {
   try {
     const { Resend } = await import("resend");
     const resend = new Resend(serverEnv.RESEND_API_KEY);
-    await resend.emails.send({
+    const { error: sendError } = await resend.emails.send({
       from: serverEnv.EMAIL_FROM,
       to: args.to,
       reply_to: serverEnv.EMAIL_REPLY_TO,
       subject: args.subject,
       html: args.html,
       text: args.text,
+      ...(args.attachments ? { attachments: args.attachments } : {}),
     });
+    // Resend reports failures in the result rather than throwing.
+    if (sendError) throw new Error(sendError.message);
   } catch (e) {
     console.error("[email] send failed:", (e as Error).message);
     // Release the claim so the email can be retried later.

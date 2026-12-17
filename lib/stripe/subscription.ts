@@ -4,6 +4,23 @@ import { stripe, TIER_PRICE_IDS } from "./server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Profile } from "@/lib/auth";
 import type { Tier } from "@/lib/membership";
+import type { Registration } from "@/lib/symposium-registrations";
+
+const TICKET_PRODUCT_ID = "tsn_symposium_2027_ticket";
+
+// Stripe needs a product behind the one-time ticket line. Created on first use
+// with a fixed id, so sandbox and live each get one without manual setup.
+async function ensureTicketProduct(): Promise<string> {
+  try {
+    await stripe.products.create({
+      id: TICKET_PRODUCT_ID,
+      name: "TSN 2027 Second Annual Symposium ticket (member rate)",
+    });
+  } catch (e) {
+    if ((e as { code?: string }).code !== "resource_already_exists") throw e;
+  }
+  return TICKET_PRODUCT_ID;
+}
 
 export type PaymentInitResult =
   | { clientSecret: string }
@@ -45,14 +62,19 @@ async function ensureCustomerId(profile: Profile): Promise<string> {
 // returns its client secret. Reuses an existing incomplete subscription so a
 // page refresh doesn't spawn duplicates. Membership is NOT activated here — the
 // verified Stripe webhook (next stage) flips status to active on invoice.paid.
+//
+// `registration` is a pending symposium registration to pay together with the
+// dues: its ticket becomes a one-time line on the first invoice only.
 export async function ensurePaymentClientSecret(
   profile: Profile,
+  registration: Registration | null = null,
 ): Promise<PaymentInitResult> {
   const priceId = TIER_PRICE_IDS[profile.tier as Tier];
   if (!priceId) return { error: "Unknown membership tier." };
 
   const customerId = await ensureCustomerId(profile);
 
+  let replaced: string | null = null;
   if (profile.stripe_subscription_id) {
     const existing = await stripe.subscriptions.retrieve(
       profile.stripe_subscription_id,
@@ -61,30 +83,41 @@ export async function ensurePaymentClientSecret(
     if (existing.status === "active" || existing.status === "trialing") {
       return { alreadyActive: true };
     }
-    if (existing.status === "incomplete") {
+    // Reuse only if it charges for exactly the same things.
+    if (
+      existing.status === "incomplete" &&
+      existing.metadata.tier === profile.tier &&
+      (existing.metadata.registration_id ?? "") === (registration?.id ?? "")
+    ) {
       const secret = readClientSecret(existing);
       if (secret) return { clientSecret: secret };
     }
-    // Any other state (incomplete_expired / canceled / past_due / unpaid /
-    // paused) means we're renewing. Cancel a still-live subscription first so a
-    // member never ends up with two active subscriptions, then fall through and
-    // create a fresh one. (canceled / incomplete_expired need no cleanup.)
-    if (
-      existing.status === "past_due" ||
-      existing.status === "unpaid" ||
-      existing.status === "paused"
-    ) {
-      try {
-        await stripe.subscriptions.cancel(existing.id);
-      } catch {
-        // Already gone / not cancelable — safe to proceed.
-      }
+    // Anything else that is still live gets replaced: a lapsed subscription being
+    // renewed, or an unpaid one for a different tier/ticket. It is cancelled
+    // after the new one is saved (below), so the webhook can tell that the
+    // cancelled subscription is no longer this member's current one.
+    if (["incomplete", "past_due", "unpaid", "paused"].includes(existing.status)) {
+      replaced = existing.id;
     }
   }
 
+  const ticketCents = registration?.ticket_cents ?? 0;
   const created = await stripe.subscriptions.create({
     customer: customerId,
     items: [{ price: priceId }],
+    ...(ticketCents > 0
+      ? {
+          add_invoice_items: [
+            {
+              price_data: {
+                currency: "usd",
+                product: await ensureTicketProduct(),
+                unit_amount: ticketCents,
+              },
+            },
+          ],
+        }
+      : {}),
     payment_behavior: "default_incomplete",
     payment_settings: {
       save_default_payment_method: "on_subscription",
@@ -94,7 +127,11 @@ export async function ensurePaymentClientSecret(
     },
     billing_mode: { type: "flexible" },
     expand: ["latest_invoice.confirmation_secret"],
-    metadata: { profile_id: profile.id, tier: profile.tier },
+    metadata: {
+      profile_id: profile.id,
+      tier: profile.tier,
+      ...(registration ? { registration_id: registration.id } : {}),
+    },
   } as Stripe.SubscriptionCreateParams);
 
   const admin = createSupabaseAdminClient();
@@ -102,6 +139,20 @@ export async function ensurePaymentClientSecret(
     .from("profiles")
     .update({ stripe_subscription_id: created.id })
     .eq("id", profile.id);
+  if (registration) {
+    await admin
+      .from("symposium_registrations")
+      .update({ stripe_subscription_id: created.id })
+      .eq("id", registration.id);
+  }
+
+  if (replaced) {
+    try {
+      await stripe.subscriptions.cancel(replaced);
+    } catch {
+      // Already gone / not cancelable — safe to proceed.
+    }
+  }
 
   const secret = readClientSecret(created);
   if (!secret) return { error: "Could not initialize payment. Please try again." };

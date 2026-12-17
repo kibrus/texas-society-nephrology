@@ -212,7 +212,7 @@
 @media (max-width: 1000px) { .pillars { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .pillars { grid-template-columns: 1fr; } }
 
-/* ---------- Annual Meeting band ---------- */
+/* ---------- Annual Symposium band ---------- */
 .am { position: relative; color: #fff; overflow: hidden; background: #0b1420; }
 .am > img { object-fit: cover; }
 .am::after {

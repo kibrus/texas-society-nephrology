@@ -12,7 +12,7 @@ import { publicEnv } from "@/lib/env/public";
 
 const stripePromise = loadStripe(publicEnv.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
-function CheckoutForm({ returnUrl }: { returnUrl: string }) {
+function CheckoutForm({ returnUrl, label }: { returnUrl: string; label: string }) {
   const stripe = useStripe();
   const elements = useElements();
   const [error, setError] = useState<string | undefined>();
@@ -41,7 +41,11 @@ function CheckoutForm({ returnUrl }: { returnUrl: string }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <PaymentElement
-        options={{ wallets: { applePay: "never", googlePay: "never" } }}
+        options={{
+          // Cards only, with the card fields open from the start.
+          layout: { type: "tabs", defaultCollapsed: false },
+          wallets: { applePay: "never", googlePay: "never", link: "never" },
+        }}
       />
       {error && (
         <p
@@ -61,7 +65,7 @@ function CheckoutForm({ returnUrl }: { returnUrl: string }) {
         aria-disabled={!stripe || submitting}
         className="btn btn-navy w-full"
       >
-        {submitting ? "Processing..." : "Pay & activate membership"}
+        {submitting ? "Processing..." : label}
       </button>
     </form>
   );
@@ -70,9 +74,11 @@ function CheckoutForm({ returnUrl }: { returnUrl: string }) {
 export function PaymentForm({
   clientSecret,
   returnUrl,
+  label = "Pay & activate membership",
 }: {
   clientSecret: string;
   returnUrl: string;
+  label?: string;
 }) {
   return (
     <Elements
@@ -109,7 +115,7 @@ export function PaymentForm({
         },
       }}
     >
-      <CheckoutForm returnUrl={returnUrl} />
+      <CheckoutForm returnUrl={returnUrl} label={label} />
     </Elements>
   );
 }

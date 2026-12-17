@@ -17,6 +17,17 @@ export function createSupabaseAdminClient() {
         autoRefreshToken: false,
         persistSession: false,
       },
+      global: {
+        // Always hit the database. While rendering a page, React reuses the
+        // result of an identical earlier GET, so a read after a write would
+        // return the old row. Passing a signal opts out of that.
+        fetch: (input, init) =>
+          fetch(input, {
+            ...init,
+            cache: "no-store",
+            signal: init?.signal ?? new AbortController().signal,
+          }),
+      },
     },
   );
 }

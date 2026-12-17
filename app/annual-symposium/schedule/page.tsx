@@ -1,20 +1,20 @@
 import Link from "next/link";
 import { ArrowLink, Container, PageHeader, Status } from "@/components/ui";
-import { annualMeeting } from "@/lib/site";
+import { annualSymposium } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
 import { splitSession } from "../program";
 
-export const metadata = { title: "Schedule · TSN Annual Meeting" };
+export const metadata = { title: "Schedule · TSN Annual Symposium" };
 
 export default function SchedulePage() {
-  const past = isPastDate(annualMeeting.isoDate);
+  const past = isPastDate(annualSymposium.isoDate);
 
   return (
     <>
       <PageHeader
-        eyebrow={<Link href="/annual-meeting">Annual Meeting</Link>}
+        eyebrow={<Link href="/annual-symposium">Annual Symposium</Link>}
         title="Schedule"
-        intro={`${annualMeeting.dateLabel} · ${annualMeeting.timeLabel} · ${annualMeeting.location}`}
+        intro={`${annualSymposium.dateLabel} · ${annualSymposium.timeLabel} · ${annualSymposium.location}`}
         image="/images/site/annual-meeting/hero.webp"
       >
         {past && (
@@ -29,8 +29,14 @@ export default function SchedulePage() {
       <section className="pad">
         <Container>
           <div>
-            <h2 className="h-display rv">{annualMeeting.eventName}</h2>
+            <h2 className="h-display rv">{annualSymposium.title}</h2>
 
+            {annualSymposium.schedule.length === 0 ? (
+              <p className="rv mt-6 text-[17.5px] leading-relaxed text-slate">
+                Program and details coming soon.
+              </p>
+            ) : (
+            <>
             {/* Column labels (visible from sm up; rows label themselves on mobile) */}
             <div
               className="mt-10 hidden grid-cols-[190px_minmax(0,1fr)_120px] gap-6 border-b border-line px-1 pb-3 text-[14px] font-semibold text-muted sm:grid"
@@ -42,7 +48,7 @@ export default function SchedulePage() {
             </div>
 
             <ol className="mt-6 sm:mt-0" aria-label="Program schedule">
-              {annualMeeting.schedule.map((slot, i) => {
+              {annualSymposium.schedule.map((slot, i) => {
                 const { title, speaker } = splitSession(slot.session);
                 return (
                   <li
@@ -66,10 +72,12 @@ export default function SchedulePage() {
                 );
               })}
             </ol>
+            </>
+            )}
 
             <div className="rv mt-10 flex flex-wrap gap-x-8 gap-y-3">
-              <ArrowLink href="/annual-meeting">Annual Meeting overview</ArrowLink>
-              <ArrowLink href="/annual-meeting/abstracts">Call for abstracts</ArrowLink>
+              <ArrowLink href="/annual-symposium">Annual Symposium overview</ArrowLink>
+              <ArrowLink href="/annual-symposium/abstracts">Call for abstracts</ArrowLink>
             </div>
           </div>
         </Container>

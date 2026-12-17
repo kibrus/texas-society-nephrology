@@ -7,12 +7,13 @@ import { isPastDate } from "@/lib/content";
 export const metadata = { title: "Abstract Submission · TSN" };
 
 export default function AbstractsPage() {
-  const deadlinePassed = isPastDate(callForAbstracts.deadlineIso);
+  const { open } = callForAbstracts;
+  const deadlinePassed = open && isPastDate(callForAbstracts.deadlineIso);
 
   return (
     <>
       <PageHeader
-        eyebrow={<Link href="/annual-meeting">Annual Meeting</Link>}
+        eyebrow={<Link href="/annual-symposium">Annual Symposium</Link>}
         title={callForAbstracts.title}
         intro={callForAbstracts.subtitle}
         image="/images/site/annual-meeting/hero.webp"
@@ -22,6 +23,17 @@ export default function AbstractsPage() {
         <Container>
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-16">
             <div className="min-w-0">
+              {!open && (
+                <div className="card-line rv mb-10 flex items-start gap-4 p-6" role="note">
+                  <Icon name="clock" size={20} className="mt-0.5 shrink-0 text-muted" />
+                  <div>
+                    <p className="text-[16px] font-semibold text-ink">Submissions are not open yet</p>
+                    <p className="mt-1 text-[15px] leading-relaxed text-slate">
+                      The 2027 submission dates will be posted here. The criteria below may be updated.
+                    </p>
+                  </div>
+                </div>
+              )}
               {deadlinePassed && (
                 <div className="card-line rv mb-10 flex items-start gap-4 p-6" role="note">
                   <Icon name="clock" size={20} className="mt-0.5 shrink-0 text-muted" />
@@ -82,11 +94,13 @@ export default function AbstractsPage() {
                   />
                 </div>
                 <div className="p-7">
-                  <h2 className="font-serif text-[1.35rem] font-bold leading-snug text-navy">Submit your abstract to</h2>
+                  <h2 className="font-serif text-[1.35rem] font-bold leading-snug text-navy">
+                    {open ? "Submit your abstract to" : "Questions about abstracts"}
+                  </h2>
                   <p className="mt-2 break-all text-[16px] font-semibold text-ink">{callForAbstracts.submitEmail}</p>
                   <div className="mt-5">
                     <Button href={`mailto:${callForAbstracts.submitEmail}`} className="w-full">
-                      <Icon name="mail" size={17} /> Email your abstract
+                      <Icon name="mail" size={17} /> {open ? "Email your abstract" : "Email us"}
                     </Button>
                   </div>
                 </div>

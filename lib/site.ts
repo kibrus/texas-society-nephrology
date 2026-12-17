@@ -1,5 +1,5 @@
 // Central site configuration. Edit this file to update nav, sponsors,
-// leadership, and the annual meeting details. No component changes needed.
+// leadership, and the annual symposium details. No component changes needed.
 
 export const siteConfig = {
   name: "Texas Society of Nephrology",
@@ -59,14 +59,14 @@ export const navigation: NavItem[] = [
   },
   { label: "All Events", href: "/events", phase: 1 },
   {
-    label: "Annual Meeting",
-    href: "/annual-meeting",
+    label: "Annual Symposium",
+    href: "/annual-symposium",
     phase: 1,
     children: [
-      { label: "Overview", href: "/annual-meeting", phase: 1 },
-      { label: "Schedule", href: "/annual-meeting/schedule", phase: 1 },
-      { label: "Abstract Submission", href: "/annual-meeting/abstracts", phase: 1 },
-      { label: "Register", href: "/annual-meeting/register", phase: 3 },
+      { label: "Overview", href: "/annual-symposium", phase: 1 },
+      { label: "Schedule", href: "/annual-symposium/schedule", phase: 1 },
+      { label: "Abstract Submission", href: "/annual-symposium/abstracts", phase: 1 },
+      { label: "Register", href: "/annual-symposium/register", phase: 3 },
     ],
   },
 ];
@@ -75,7 +75,7 @@ export const pillars = [
   {
     icon: "school",
     title: "Education",
-    body: "Annual meetings, webinars, and CME that keep you current with evolving nephrology practice.",
+    body: "Annual symposia, webinars, and CME that keep you current with evolving nephrology practice.",
     accent: "teal" as const,
   },
   {
@@ -160,7 +160,7 @@ export const membershipTiers = [
     price: "Reduced",
     audience: "Fellows & residents in training",
     features: [
-      "Discounted annual meeting registration",
+      "Discounted annual symposium registration",
       "Access to member resources",
       "Mentorship & networking",
       "CME and education opportunities",
@@ -180,34 +180,30 @@ export const membershipTiers = [
   },
 ];
 
-export const annualMeeting = {
-  title: "2026 Annual Meeting",
-  blurb:
-    "Registration is free. Review the program schedule below and register through the intake form.",
-  eventName: "Annual Meeting at Hotel ZaZa Museum",
+export type SymposiumSlot = { time: string; session: string; track: string };
+
+export const annualSymposium = {
+  title: "2027 Second Annual Symposium",
+  fullTitle: "Texas Society of Nephrology – 2027 Second Annual Symposium",
   summary:
-    "A day of education, advocacy, abstracts, exhibitors, and statewide nephrology connection in Houston.",
-  dateLabel: "Saturday, May 02, 2026",
-  isoDate: "2026-05-02",
-  timeLabel: "11:00 AM to 3:00 PM",
-  location: "ZaZa Hotel Museum, 5701 Main Street, Houston, TX 77005",
-  schedule: [
-    { time: "10:00 AM – 11:00 AM", session: "Registration and arrival", track: "General" },
-    { time: "11:00 AM – 11:15 AM", session: "Introduction – Dr. Farhad Danesh", track: "Plenary" },
-    { time: "11:15 AM – 11:45 AM", session: "When the Kidneys Fail, the Brain Pays – Dr. Jochen Reiser", track: "Education" },
-    { time: "11:45 AM – 12:15 PM", session: "Kidney Advocacy: Conversations That Matter – Dr. Samir Parikh", track: "Advocacy" },
-    { time: "12:15 PM – 1:00 PM", session: "Lunch", track: "General" },
-    { time: "1:00 PM – 1:30 PM", session: "Break with Exhibitors and Abstracts", track: "Research" },
-    { time: "1:30 PM – 2:30 PM", session: "Treatment of IgAN in 2026 – Dr. Jonathan Barratt", track: "Education" },
-    { time: "2:30 PM – 3:00 PM", session: "Networking and closing discussions", track: "General" },
-  ],
+    "A statewide day of education and connection for physicians, advanced practice providers, trainees, and kidney care professionals in San Antonio.",
+  dateLabel: "Saturday, March 27, 2027",
+  isoDate: "2027-03-27",
+  timeLabel: "Time TBA",
+  location: "La Cantera Resort & Spa, 16641 La Cantera Parkway, San Antonio, Texas 78256",
+  // Set to false once the venue is confirmed.
+  venueAnticipated: true,
+  // Fill this in when the program is ready; pages show "coming soon" until then.
+  schedule: [] as SymposiumSlot[],
 };
 
 export const callForAbstracts = {
   title: "Call for Abstracts",
-  subtitle: "Texas Society of Nephrology Annual Meeting 2026",
-  deadlineLabel: "Thursday, April 30th, 2026 by 12:00 PM",
-  deadlineIso: "2026-04-30",
+  subtitle: "Texas Society of Nephrology 2027 Second Annual Symposium",
+  // Set open: true and fill in the deadline when 2027 submissions open.
+  open: false,
+  deadlineLabel: "To be announced",
+  deadlineIso: "",
   categories: ["Basic Science", "Clinical/Translational Research", "Quality Improvement"],
   openTo:
     "Faculty, fellows, residents, students, physician assistants and advanced nurse practitioners",
