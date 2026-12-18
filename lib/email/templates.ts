@@ -284,7 +284,7 @@ export function symposiumTicketEmail(args: SymposiumDetails): Email {
     ["Role", args.roleLabel],
     ...payment,
     ["Date", annualSymposium.dateLabel],
-    [annualSymposium.venueAnticipated ? "Anticipated venue" : "Venue", annualSymposium.location],
+    ["Venue", annualSymposium.location],
   ];
   const html = layout({
     heading: "You are registered",
@@ -328,7 +328,7 @@ export function symposiumStaffEmail(
   const rows: [string, string][] = [
     ["Name", name],
     ["Email", args.email],
-    ["Phone", args.phone],
+    ["Phone", args.phone || "—"],
     ["Role", args.roleLabel],
     ["Membership", args.membership],
     ["City / state / ZIP", args.place || "—"],

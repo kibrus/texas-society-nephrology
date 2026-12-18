@@ -14,9 +14,12 @@ export function startTime(time: string): string {
   return time.split(" – ")[0];
 }
 
-// Talks with a named speaker, excluding the opening plenary.
+// A few named talks for the hero panel (not the introduction or closing).
 export function programHighlights(): Slot[] {
-  return annualSymposium.schedule.filter(
-    (s) => s.track !== "Plenary" && Boolean(splitSession(s.session).speaker),
-  );
+  return annualSymposium.schedule
+    .filter((s) => {
+      const { title, speaker } = splitSession(s.session);
+      return Boolean(speaker) && !/^introduc/i.test(title);
+    })
+    .slice(0, 5);
 }

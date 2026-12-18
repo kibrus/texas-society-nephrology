@@ -1,12 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLink, Button, Container, Icon, Status } from "@/components/ui";
+import { Agenda } from "@/components/events/Agenda";
 import { annualSymposium, callForAbstracts } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
 import { programHighlights, splitSession, startTime } from "./program";
 import styles from "./am.module.css";
 
 export const metadata = { title: "Annual Symposium · TSN" };
+
+// Resort photos for the "Bring your spouse" section. Only add photos of the
+// venue itself that TSN has permission to use (e.g. supplied by the resort);
+// the photo grid appears once there is at least one.
+const PHOTOS: { src: string; alt: string; caption: string; area: "a" | "b" | "c" | "d" | "e"; sizes: string }[] = [];
 
 export default function AnnualSymposiumPage() {
   const past = isPastDate(annualSymposium.isoDate);
@@ -52,7 +58,7 @@ export default function AnnualSymposiumPage() {
               <span>
                 <Icon name="pin" size={17} className="mt-[3px] shrink-0" />
                 <span>
-                  {annualSymposium.venueAnticipated && "Anticipated venue: "}
+                  {"Venue: "}
                   {annualSymposium.location}
                 </span>
               </span>
@@ -65,8 +71,8 @@ export default function AnnualSymposiumPage() {
                 </Button>
               )}
               {hasSchedule && (
-                <Button href="/annual-symposium/schedule" variant="glass">
-                  Full schedule
+                <Button href="#agenda" variant="glass">
+                  See the agenda
                 </Button>
               )}
               <Button href="/annual-symposium/abstracts" variant="glass">
@@ -95,35 +101,119 @@ export default function AnnualSymposiumPage() {
         </Container>
       </section>
 
-      {/* Program at a glance + abstracts */}
+      {/* Agenda */}
+      {hasSchedule && (
+        <section className="pad" id="agenda">
+          <Container>
+            <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+              <div className="lg:sticky lg:top-[calc(var(--header-h)+32px)]">
+                <h2 className="h-display rv">Agenda</h2>
+                <p className="rv mt-4 text-[17.5px] leading-relaxed text-slate">
+                  {annualSymposium.dateLabel}, {annualSymposium.timeLabel}.
+                </p>
+                <dl className="rv mt-7 grid gap-5 text-[16px]">
+                  <div>
+                    <dt className="text-[14px] font-semibold text-muted">Conference chairman</dt>
+                    <dd className="mt-1 font-semibold text-ink">{annualSymposium.chair}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[14px] font-semibold text-muted">Focused agenda</dt>
+                    <dd className="mt-2 flex flex-wrap gap-2">
+                      {annualSymposium.focus.map((f) => (
+                        <span key={f} className={styles.chip}>
+                          {f}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                </dl>
+                {!past && (
+                  <div className="rv mt-8">
+                    <Button href="/annual-symposium/register" arrow>
+                      Register
+                    </Button>
+                  </div>
+                )}
+              </div>
+              <Agenda schedule={annualSymposium.schedule} />
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* Bring your spouse + photo mosaic */}
+      <section className={`${styles.stay} on-dark`} aria-labelledby="stay-title">
+        <Container>
+          <div className={PHOTOS.length ? undefined : styles.stayRow}>
+            <div className={styles.stayHead}>
+              <p className={`${styles.kicker} rv`}>Spouses and partners welcome</p>
+              <h2 id="stay-title" className="rv">
+                Bring your spouse
+              </h2>
+              <p className="rv">
+                Make a weekend of it. Spouses and partners are welcome to join us for the breakfast
+                and the cocktail hour, and to enjoy the resort while you attend the sessions.
+              </p>
+            </div>
+
+            <div className={PHOTOS.length ? styles.mosaic : undefined}>
+              {PHOTOS.map((p, i) => (
+                <figure
+                  key={p.src}
+                  className={`${styles.tile} ${styles[p.area]} rv`}
+                  style={{ transitionDelay: `${i * 0.06}s` }}
+                >
+                  <Image src={p.src} alt={p.alt} fill sizes={p.sizes} />
+                  <figcaption>{p.caption}</figcaption>
+                </figure>
+              ))}
+              <div className={`${styles.welcome} rv`} style={{ transitionDelay: ".15s" }}>
+                <ul>
+                  <li>
+                    <Icon name="check" size={18} className="mt-[3px] shrink-0" />
+                    Welcome at the breakfast
+                  </li>
+                  <li>
+                    <Icon name="check" size={18} className="mt-[3px] shrink-0" />
+                    Welcome at the cocktail hour
+                  </li>
+                  <li>
+                    <Icon name="check" size={18} className="mt-[3px] shrink-0" />
+                    Free to enjoy the resort during sessions
+                  </li>
+                </ul>
+                {!past && (
+                  <Button href="/annual-symposium/register" variant="white" arrow>
+                    Register
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+          <p className={`${styles.venueLine} rv`}>
+            <Icon name="pin" size={16} className="mt-[3px] shrink-0" />
+            {annualSymposium.location}
+          </p>
+        </Container>
+      </section>
+
+      {/* Planning committee, sponsors, abstracts */}
       <section className="pad">
         <Container>
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
             <div>
-              <h2 className="h-display rv">Program at a glance</h2>
-              <p className="rv mt-4 max-w-xl text-[17.5px] leading-relaxed text-slate">
-                {hasSchedule
-                  ? `${annualSymposium.dateLabel}, ${annualSymposium.timeLabel}.`
-                  : "Program and details coming soon."}
-              </p>
-              {hasSchedule && (
-              <>
-              <ol className="mt-8 grid gap-2.5">
-                {annualSymposium.schedule.map((slot, i) => (
-                  <li
-                    key={slot.time}
-                    className="card-line rv grid gap-1 px-5 py-4 sm:grid-cols-[110px_minmax(0,1fr)] sm:gap-5"
-                    style={{ transitionDelay: `${Math.min(i, 6) * 0.04}s` }}
-                  >
-                    <span className="text-[14px] font-semibold text-navy">{startTime(slot.time)}</span>
-                    <span className="text-[16px] text-ink">{slot.session}</span>
+              <h2 className="h-display rv">Planning committee</h2>
+              <ul className="rv mt-6 grid gap-2.5 sm:grid-cols-2">
+                {annualSymposium.planningCommittee.map((name) => (
+                  <li key={name} className="card-line px-5 py-3.5 text-[16px] font-semibold text-ink">
+                    {name}
                   </li>
                 ))}
-              </ol>
-              <div className="rv mt-6">
-                <ArrowLink href="/annual-symposium/schedule">View the full schedule</ArrowLink>
-              </div>
-              </>
+              </ul>
+              {!hasSchedule && (
+                <p className="rv mt-6 text-[17.5px] leading-relaxed text-slate">
+                  Program and details coming soon.
+                </p>
               )}
               <div className="card-line rv mt-10 p-6 sm:p-7">
                 <h2 className="font-serif text-[1.35rem] font-bold leading-snug text-navy">
@@ -159,18 +249,14 @@ export default function AnnualSymposiumPage() {
                   {callForAbstracts.title}
                 </h2>
                 <p className="mt-3 text-[16px] text-slate">
-                  Categories: {callForAbstracts.categories.join(", ")}.
+                  {callForAbstracts.open
+                    ? `Deadline: ${callForAbstracts.deadlineLabel}`
+                    : "Submissions and details are not open yet."}
                 </p>
-                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-ink">
-                  <span>
-                    <span className="font-semibold">Deadline:</span> {callForAbstracts.deadlineLabel}
-                  </span>
-                  {callForAbstracts.open && isPastDate(callForAbstracts.deadlineIso) && (
-                    <Status tone="past">Closed</Status>
-                  )}
-                </div>
                 <div className="mt-6">
-                  <ArrowLink href="/annual-symposium/abstracts">Submission guidelines</ArrowLink>
+                  <ArrowLink href="/annual-symposium/abstracts">
+                    {callForAbstracts.open ? "Submission guidelines" : "Questions about abstracts"}
+                  </ArrowLink>
                 </div>
               </div>
             </article>

@@ -109,3 +109,196 @@
     background: rgba(6, 22, 44, 0.84);
   }
 }
+
+/* Focus-topic chips beside the agenda */
+.chip {
+  display: inline-flex;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #eaf1f9;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* "Bring your spouse": dark band with a photo mosaic */
+.stay {
+  position: relative;
+  overflow: hidden;
+  padding: 104px 0 96px;
+  color: #fff;
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgba(70, 150, 255, 0.28), transparent 62%),
+    radial-gradient(760px 480px at -6% 108%, rgba(0, 190, 180, 0.2), transparent 60%),
+    linear-gradient(160deg, #04162c 0%, #072447 55%, #051a36 100%);
+}
+.stay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+.stay > * {
+  position: relative;
+}
+.stayHead {
+  max-width: 680px;
+}
+.kicker {
+  display: inline-flex;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+.stayHead h2 {
+  margin-top: 18px;
+  color: #fff;
+  font-family: var(--font-merriweather), Georgia, serif;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.stayHead p:last-child {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.86);
+}
+.mosaic {
+  margin-top: 48px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 210px;
+  grid-template-areas:
+    "a a b c"
+    "a a d w"
+    "e e d w";
+}
+.tile {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.8);
+  background: #0b1420;
+}
+.tile img {
+  object-fit: cover;
+  transition: transform 0.9s var(--ease, ease);
+}
+.tile:hover img {
+  transform: scale(1.06);
+}
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(4, 18, 36, 0.82) 100%);
+}
+.tile figcaption {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 1;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+}
+.a { grid-area: a; }
+.b { grid-area: b; }
+.c { grid-area: c; }
+.d { grid-area: d; }
+.e { grid-area: e; }
+.welcome {
+  grid-area: w;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 26px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.welcome ul {
+  display: grid;
+  gap: 14px;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.welcome li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.venueLine {
+  margin-top: 26px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.78);
+}
+@media (max-width: 900px) {
+  .stay {
+    padding: 72px 0 68px;
+  }
+  .mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    grid-template-rows: repeat(4, 170px) auto;
+    grid-template-areas:
+      "a a"
+      "a a"
+      "b c"
+      "d e"
+      "w w";
+  }
+  .welcome {
+    grid-row: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile img {
+    transition: none;
+  }
+  .tile:hover img {
+    transform: none;
+  }
+}
+
+/* No venue photos yet: heading and welcome card side by side */
+.stayRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  gap: 56px;
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .stayRow {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}

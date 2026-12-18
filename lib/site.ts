@@ -180,7 +180,15 @@ export const membershipTiers = [
   },
 ];
 
-export type SymposiumSlot = { time: string; session: string; track: string };
+// session is "Title – Speaker · Speaker" (speakers optional). track is the part
+// of the day the slot is listed under; "Break" rows are shown smaller.
+export type SymposiumSlot = {
+  time: string;
+  session: string;
+  track: "Early morning" | "Morning sessions" | "Afternoon sessions";
+  moderators?: string;
+  isBreak?: boolean;
+};
 
 export const annualSymposium = {
   title: "2027 Second Annual Symposium",
@@ -189,12 +197,38 @@ export const annualSymposium = {
     "A statewide day of education and connection for physicians, advanced practice providers, trainees, and kidney care professionals in San Antonio.",
   dateLabel: "Saturday, March 27, 2027",
   isoDate: "2027-03-27",
-  timeLabel: "Time TBA",
-  location: "La Cantera Resort & Spa, 16641 La Cantera Parkway, San Antonio, Texas 78256",
-  // Set to false once the venue is confirmed.
-  venueAnticipated: true,
-  // Fill this in when the program is ready; pages show "coming soon" until then.
-  schedule: [] as SymposiumSlot[],
+  timeLabel: "8:45 AM – 5:00 PM",
+  location: "Signia by Hilton La Cantera Resort & Spa, 16641 La Cantera Parkway, San Antonio, Texas 78256",
+  chair: "Tareq Nassar, MD",
+  focus: ["IgAN", "AMKD", "Complement", "CKDu"],
+  planningCommittee: [
+    "Biruh Workeneh, MD",
+    "Sreedhar Mandayam, MD",
+    "Farhad Danesh, MD",
+    "Kumar Sharma, MD",
+    "Tareq Nassar, MD",
+    "Tina Kochar, MD",
+  ],
+  // From the conference agenda (TSN_GN_Conference_Agenda.pdf). Names are as
+  // written there. Slots with no speaker listed are still to be announced.
+  schedule: [
+    { time: "8:45 AM – 9:00 AM", track: "Early morning", session: "Introduction – Tareq Nassar, MD · Kumar Sharma, MD · Farhad Danesh, MD" },
+    { time: "9:00 AM – 9:45 AM", track: "Early morning", session: "Keynote: Lupus Nephritis Update – Brad Rovin, MD", moderators: "Tina Kochar, MD" },
+    { time: "10:00 AM – 10:30 AM", track: "Morning sessions", session: "IgA Nephropathy Update: KDIGO 2025 and disease-specific therapies – Tareq Nassar, MD" },
+    { time: "10:30 AM – 11:00 AM", track: "Morning sessions", session: "Biomarkers, Metabolomics & Proteomics in the Era of AI and Machine Learning – Kumar Sharma, MD", moderators: "Brian Reeves, MD · Farhad Danesh, MD" },
+    { time: "11:00 AM – 11:30 AM", track: "Morning sessions", session: "CKDu (Chronic Kidney Disease of Unknown Etiology) – Marvin Gonzalez Quiroz, MD, PhD · Donald Molony, MD", moderators: "Miguel Vazquez, MD" },
+    { time: "11:30 AM – 12:30 PM", track: "Morning sessions", session: "Exhibit & Poster Session with Sponsored Lunch" },
+    { time: "12:30 PM – 1:30 PM", track: "Afternoon sessions", session: "Glomerular Disease Interactive Discussions – Luis Velez, MD · Roque Diaz-Wong, MD", moderators: "Mohanram Narayanan, MD · Anjay Rastogi, MD" },
+    { time: "1:30 PM – 2:00 PM", track: "Afternoon sessions", session: "Hemodiafiltration vs Medium Cut-Off Dialyzer – Timothy Meyer, MD", moderators: "Ghassan Bandak, MD · Shweta Bansal, MD" },
+    { time: "2:00 PM – 2:15 PM", track: "Afternoon sessions", session: "Break", isBreak: true },
+    { time: "2:15 PM – 2:45 PM", track: "Afternoon sessions", session: "Cracking the Code: Genetic Drivers of Kidney Disease – Ashley Garcia-Everett, MD" },
+    { time: "2:45 PM – 3:00 PM", track: "Afternoon sessions", session: "Break", isBreak: true },
+    { time: "3:00 PM – 3:30 PM", track: "Afternoon sessions", session: "APOL1-Mediated Kidney Disease Update" },
+    { time: "3:30 PM – 4:00 PM", track: "Afternoon sessions", session: "Post-Transplant GN Recurrence in the Era of Advanced GN Therapies – Irfan Agha, MD", moderators: "Ajay Israni, MD · Suverta Bhayana, MD" },
+    { time: "4:00 PM – 4:15 PM", track: "Afternoon sessions", session: "Break", isBreak: true },
+    { time: "4:15 PM – 4:45 PM", track: "Afternoon sessions", session: "Complement in Glomerular Disease – Swetha Kanduri, MD" },
+    { time: "4:45 PM – 5:00 PM", track: "Afternoon sessions", session: "Introducing TSN GN Workshop & Closing Remarks – Tina Kochar, MD · Tareq Nassar, MD" },
+  ] as SymposiumSlot[],
 };
 
 export const callForAbstracts = {
@@ -218,4 +252,5 @@ export const callForAbstracts = {
     "File type: Word document",
   ],
   submitEmail: "research.txnephrology@gmail.com",
+  questionsEmail: "contact@txsocietyofnephrology.org",
 };

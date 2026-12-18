@@ -293,7 +293,6 @@ export function AnnualSymposiumBand() {
             <span>
               <Icon name="pin" size={17} />
               {shortPlace(annualSymposium.location)}
-              {annualSymposium.venueAnticipated && " (anticipated venue)"}
             </span>
           </div>
           <p className={s.amLede}>{annualSymposium.summary}</p>

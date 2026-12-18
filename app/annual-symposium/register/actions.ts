@@ -19,6 +19,7 @@ import {
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { annualSymposium } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
+import { STATE_VALUES } from "@/lib/us-states";
 
 export type RegisterState = {
   error?: string;
@@ -46,13 +47,14 @@ const Schema = z.object({
   first_name: z.string().trim().min(1, "First name is required.").max(100),
   last_name: z.string().trim().min(1, "Last name is required.").max(100),
   email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(254),
+  // Optional. Saved as "" when left blank (the column does not allow null).
   phone: z
     .string()
     .trim()
     .max(40)
-    .refine((v) => v.replace(/\D/g, "").length >= 10, "Enter a valid phone number."),
+    .refine((v) => v === "" || v.replace(/\D/g, "").length >= 10, "Enter a valid phone number."),
   city: optional(100),
-  state: optional(50),
+  state: optional(50).refine((v) => v === null || STATE_VALUES.includes(v), "Choose a state from the list."),
   zip: optional(20),
   membership_choice: z.enum(MEMBERSHIP_CHOICES),
 });

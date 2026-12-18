@@ -7,6 +7,7 @@ import { FieldLabel, FormError, SubmitButton, authField } from "@/components/aut
 import { TicketPrice } from "@/components/events/TicketPrice";
 import type { Profession } from "@/lib/membership";
 import { ROLE_OPTIONS, quote, usd, type MembershipChoice } from "@/lib/symposium";
+import { OUTSIDE_US, US_STATES } from "@/lib/us-states";
 import { register, type RegisterState } from "./actions";
 
 const initialState: RegisterState = {};
@@ -14,7 +15,7 @@ const initialState: RegisterState = {};
 const CHOICES: { value: MembershipChoice; label: string }[] = [
   { value: "non_member", label: "I'm not a member" },
   { value: "member", label: "I'm already a TSN member" },
-  { value: "join", label: "Join TSN and get the member rate" },
+  { value: "join", label: "Join TSN" },
 ];
 
 export function RegistrationForm() {
@@ -32,6 +33,11 @@ export function RegistrationForm() {
   }, [state]);
 
   const price = role ? quote(role, choice) : null;
+  // Members pay half; trainee members attend free.
+  const joinFree = role ? quote(role, "join").ticketCents === 0 : false;
+  const joinLabel = joinFree
+    ? "Join TSN and get your ticket free"
+    : "Join TSN and get 50% off your ticket";
 
   return (
     <form action={formAction} className="space-y-6">
@@ -73,12 +79,11 @@ export function RegistrationForm() {
           <input id="reg_email" name="email" type="email" required maxLength={254} autoComplete="email" className={authField} />
         </div>
         <div>
-          <FieldLabel htmlFor="phone">Phone</FieldLabel>
+          <FieldLabel htmlFor="phone">Phone (optional)</FieldLabel>
           <input
             id="phone"
             name="phone"
             type="tel"
-            required
             maxLength={40}
             autoComplete="tel"
             aria-describedby="phone-hint"
@@ -97,7 +102,15 @@ export function RegistrationForm() {
         </div>
         <div>
           <FieldLabel htmlFor="state">State (optional)</FieldLabel>
-          <input id="state" name="state" maxLength={50} autoComplete="address-level1" className={authField} />
+          <select id="state" name="state" defaultValue="" autoComplete="address-level1" className={authField}>
+            <option value="">Select state</option>
+            {US_STATES.map((s) => (
+              <option key={s.code} value={s.code}>
+                {s.name}
+              </option>
+            ))}
+            <option value={OUTSIDE_US}>{OUTSIDE_US}</option>
+          </select>
         </div>
         <div>
           <FieldLabel htmlFor="zip">ZIP (optional)</FieldLabel>
@@ -121,10 +134,12 @@ export function RegistrationForm() {
                 onChange={() => setChoice(c.value)}
                 className="h-4 w-4 shrink-0 accent-navy"
               />
-              <span className="min-w-0 flex-1 text-[16px] font-semibold text-navy">{c.label}</span>
-              {role && (
-                <span className="shrink-0 text-[15px] font-semibold text-ink">
-                  {usd(quote(role, c.value).totalCents)}
+              <span className="min-w-0 flex-1 text-[16px] font-semibold text-navy">
+                {c.value === "join" ? joinLabel : c.label}
+              </span>
+              {c.value === "join" && (
+                <span className="shrink-0 rounded-full bg-[#e7f6ec] px-2.5 py-1 text-[13px] font-bold text-[#0a6b34]">
+                  {joinFree ? "Free ticket" : "-50%"}
                 </span>
               )}
             </label>

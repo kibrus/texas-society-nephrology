@@ -57,9 +57,7 @@ export default function RegisterPage() {
                   <li className="flex items-start gap-2.5">
                     <Icon name="pin" size={18} className="mt-[3px] shrink-0 text-muted" />
                     <span>
-                      {annualSymposium.venueAnticipated && (
-                        <span className="block text-[14px] text-muted">Anticipated venue</span>
-                      )}
+                      <span className="block text-[14px] text-muted">Venue</span>
                       {annualSymposium.location}
                     </span>
                   </li>
