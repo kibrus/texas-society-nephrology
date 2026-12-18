@@ -140,6 +140,13 @@ export default async function MemberPage() {
                     )}
                   </div>
                 )}
+                {isActive &&
+                  profile.stripe_subscription_id &&
+                  !profile.cancel_at_period_end && (
+                    <div className="border-t border-line px-7 py-5">
+                      <ArrowLink href="/member/card">Update payment card</ArrowLink>
+                    </div>
+                  )}
 
                 <div className="border-t border-line px-7 py-5">
                   <ArrowLink href="/member/invoices">View billing history</ArrowLink>

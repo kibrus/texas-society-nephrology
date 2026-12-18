@@ -23,7 +23,11 @@ function formatAmount(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
-export default async function InvoicesPage() {
+export default async function InvoicesPage({
+  searchParams,
+}: {
+  searchParams: { error?: string };
+}) {
   const { user, profile } = await getSessionContext();
   if (!user) redirect("/sign-in");
   if (!profile) redirect("/join");
@@ -33,7 +37,7 @@ export default async function InvoicesPage() {
   const { data: payments } = await supabase
     .from("payments")
     .select(
-      "id, created_at, period_start, period_end, tier, amount_cents, status, stripe_hosted_invoice_url, stripe_invoice_pdf_url",
+      "id, created_at, period_start, period_end, tier, amount_cents, status, stripe_invoice_id",
     )
     .order("created_at", { ascending: false });
 
@@ -49,6 +53,13 @@ export default async function InvoicesPage() {
               <span aria-hidden="true">←</span>
               Back to my account
             </Link>
+
+            {searchParams.error && (
+              <p role="alert" className="card p-5 text-[16px] text-ink">
+                We could not open that document. Please try again, or email
+                contact@txsocietyofnephrology.org.
+              </p>
+            )}
 
             {rows.length === 0 ? (
               <div className="card p-8">
@@ -68,7 +79,7 @@ export default async function InvoicesPage() {
                       <th scope="col" className="px-5 py-4 font-semibold">Tier</th>
                       <th scope="col" className="px-5 py-4 font-semibold">Amount</th>
                       <th scope="col" className="px-5 py-4 font-semibold">Status</th>
-                      <th scope="col" className="px-5 py-4 text-right font-semibold">Invoice</th>
+                      <th scope="col" className="px-5 py-4 text-right font-semibold">Documents</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -94,30 +105,21 @@ export default async function InvoicesPage() {
                         </td>
                         <td className="whitespace-nowrap px-5 py-4 text-right">
                           <span className="inline-flex items-center gap-4">
-                            {p.stripe_hosted_invoice_url && (
-                              <a
-                                href={p.stripe_hosted_invoice_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-semibold text-navy underline-offset-4 hover:underline"
-                              >
-                                View
-                              </a>
+                            {p.stripe_invoice_id ? (
+                              (["invoice", "receipt"] as const).map((doc) => (
+                                <a
+                                  key={doc}
+                                  href={`/member/invoices/${p.id}?doc=${doc}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-semibold capitalize text-navy underline-offset-4 hover:underline"
+                                >
+                                  {doc}
+                                </a>
+                              ))
+                            ) : (
+                              <span className="text-muted">—</span>
                             )}
-                            {p.stripe_invoice_pdf_url && (
-                              <a
-                                href={p.stripe_invoice_pdf_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-semibold text-navy underline-offset-4 hover:underline"
-                              >
-                                Download
-                              </a>
-                            )}
-                            {!p.stripe_hosted_invoice_url &&
-                              !p.stripe_invoice_pdf_url && (
-                                <span className="text-muted">—</span>
-                              )}
                           </span>
                         </td>
                       </tr>

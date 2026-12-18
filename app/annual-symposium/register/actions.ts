@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { archiveLater } from "@/lib/archive";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSignup } from "@/lib/signup";
@@ -115,6 +116,7 @@ export async function register(
       const reg = await createRegistration(row);
       if (price.totalCents === 0) {
         await completeRegistration(reg.id);
+        archiveLater({ registrationId: reg.id });
         next = `/annual-symposium/register/confirmation?registration=${reg.id}`;
       } else {
         next = `/annual-symposium/register/payment?registration=${reg.id}`;

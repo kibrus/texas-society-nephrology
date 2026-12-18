@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 import { Button, Container, Icon } from "@/components/ui";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { TicketPrice } from "@/components/events/TicketPrice";
 import { PaymentForm } from "@/app/membership/payment/PaymentForm";
 import { publicEnv } from "@/lib/env/public";
 import { annualSymposium } from "@/lib/site";
 import { ensureTicketPayment } from "@/lib/stripe/ticket";
-import { ROLE_LABELS, usd } from "@/lib/symposium";
+import type { Profession } from "@/lib/membership";
+import { ROLE_LABELS, quote, usd } from "@/lib/symposium";
 import { getRegistration, hasPaidRegistration } from "@/lib/symposium-registrations";
 
 export const metadata = {
@@ -59,11 +61,16 @@ export default async function SymposiumPaymentPage({
             <div className="card flex items-center justify-between gap-4 px-6 py-5 sm:px-7">
               <div>
                 <div className="text-[16px] font-semibold text-navy">
-                  Symposium ticket{reg.membership_choice === "member" && " (member rate)"}
+                  Symposium ticket{reg.membership_choice === "member" && " (member discount)"}
                 </div>
                 <div className="mt-0.5 text-[14px] text-slate">{ROLE_LABELS[reg.role]}</div>
               </div>
-              <div className="text-[22px] font-bold text-navy">{usd(reg.ticket_cents)}</div>
+              <div className="text-right text-[22px] font-bold text-navy">
+                <TicketPrice
+                  regularCents={quote(reg.role as Profession, "non_member").ticketCents}
+                  cents={reg.ticket_cents}
+                />
+              </div>
             </div>
 
             <div className="card mt-6 p-6 sm:p-7">

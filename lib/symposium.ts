@@ -54,7 +54,13 @@ export function quote(role: Profession, choice: MembershipChoice) {
   const prices = TICKET_CENTS[groupOf(role)];
   const ticketCents = choice === "non_member" ? prices.nonMember : prices.member;
   const duesCents = choice === "join" ? DUES_CENTS[tierForRole(role)] : 0;
-  return { ticketCents, duesCents, totalCents: ticketCents + duesCents };
+  return {
+    ticketCents,
+    // Non-member price, for showing the member discount.
+    regularCents: prices.nonMember,
+    duesCents,
+    totalCents: ticketCents + duesCents,
+  };
 }
 
 export function usd(cents: number): string {

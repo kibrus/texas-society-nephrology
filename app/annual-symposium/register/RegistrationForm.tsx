@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useFormState } from "react-dom";
 import { FieldLabel, FormError, SubmitButton, authField } from "@/components/auth/AuthUI";
+import { TicketPrice } from "@/components/events/TicketPrice";
 import type { Profession } from "@/lib/membership";
 import { ROLE_OPTIONS, quote, usd, type MembershipChoice } from "@/lib/symposium";
 import { register, type RegisterState } from "./actions";
@@ -204,9 +205,9 @@ export function RegistrationForm() {
               </div>
             )}
             <div className="flex justify-between gap-4 text-slate">
-              <dt>Symposium ticket{choice !== "non_member" && " (member rate)"}</dt>
+              <dt>Symposium ticket{choice !== "non_member" && " (member discount)"}</dt>
               <dd className="font-semibold text-ink">
-                {price.ticketCents === 0 ? "Free" : usd(price.ticketCents)}
+                <TicketPrice regularCents={price.regularCents} cents={price.ticketCents} />
               </dd>
             </div>
             <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-line pt-3">

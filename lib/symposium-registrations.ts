@@ -6,6 +6,7 @@ import { serverEnv } from "@/lib/env/server";
 import { STRIPE_LIVEMODE } from "@/lib/stripe/server";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { symposiumStaffEmail, symposiumTicketEmail } from "@/lib/email/templates";
+import { registrationReceiptPdf } from "@/lib/receipts";
 import { ROLE_LABELS, SYMPOSIUM_EVENT_SLUG } from "@/lib/symposium";
 
 type Table = Database["public"]["Tables"]["symposium_registrations"];
@@ -143,11 +144,21 @@ async function sendEmails(reg: Registration): Promise<void> {
   };
 
   if (reg.status === "paid") {
+    // People who joined with their ticket get the receipt on the membership email.
+    const pdf =
+      reg.membership_choice === "join"
+        ? null
+        : await registrationReceiptPdf(reg).catch((e: Error) => {
+            console.error("[symposium] receipt PDF not attached:", e.message);
+            return null;
+          });
+    const pdfName = reg.ticket_cents === 0 ? "TSN-registration.pdf" : "TSN-receipt.pdf";
     await sendTransactionalEmail({
       dedupeKey: `symposium_ticket:${reg.id}`,
       type: "symposium_ticket",
       to: reg.email,
       ...symposiumTicketEmail(details),
+      ...(pdf ? { attachments: [{ filename: pdfName, content: pdf }] } : {}),
     });
   }
 
@@ -161,10 +172,7 @@ async function sendEmails(reg: Registration): Promise<void> {
     .filter(Boolean);
   if (staff.length === 0) return;
 
-  const { data: list, error } = await scoped()
-    .eq("status", "paid")
-    .order("paid_at", { ascending: true });
-  if (error) throw new Error(error.message);
+  const list = await paidRegistrations();
 
   await sendTransactionalEmail({
     dedupeKey: `symposium_staff:${reg.id}`,
@@ -187,6 +195,19 @@ async function sendEmails(reg: Registration): Promise<void> {
       },
     ],
   });
+}
+
+async function paidRegistrations(): Promise<Registration[]> {
+  const { data, error } = await scoped()
+    .eq("status", "paid")
+    .order("paid_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// The current registration list as a spreadsheet (CSV).
+export async function registrationsCsv(): Promise<string> {
+  return toCsv(await paidRegistrations());
 }
 
 const CHOICE_LABELS: Record<string, string> = {

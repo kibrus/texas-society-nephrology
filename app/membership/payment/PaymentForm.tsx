@@ -10,6 +10,36 @@ import {
 } from "@stripe/react-stripe-js";
 import { publicEnv } from "@/lib/env/public";
 
+// Shared look for every Stripe card form on the site.
+export const elementsAppearance: import("@stripe/stripe-js").Appearance = {
+  theme: "stripe",
+  variables: {
+    colorPrimary: "#002855",
+    colorText: "#14202d",
+    colorTextSecondary: "#475a6d",
+    colorDanger: "#b42318",
+    fontFamily: "Inter, system-ui, sans-serif",
+    fontSizeBase: "16px",
+    borderRadius: "10px",
+    spacingUnit: "4px",
+  },
+  rules: {
+    ".Input": {
+      border: "1px solid #cdd6e0",
+      boxShadow: "none",
+      padding: "12px",
+    },
+    ".Input:focus": {
+      border: "1px solid #002855",
+      boxShadow: "0 0 0 3px rgba(0,40,85,0.15)",
+    },
+    ".Label": {
+      fontWeight: "600",
+      color: "#14202d",
+    },
+  },
+};
+
 const stripePromise = loadStripe(publicEnv.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
 function CheckoutForm({ returnUrl, label }: { returnUrl: string; label: string }) {
@@ -85,34 +115,7 @@ export function PaymentForm({
       stripe={stripePromise}
       options={{
         clientSecret,
-        appearance: {
-          theme: "stripe",
-          variables: {
-            colorPrimary: "#002855",
-            colorText: "#14202d",
-            colorTextSecondary: "#475a6d",
-            colorDanger: "#b42318",
-            fontFamily: "Inter, system-ui, sans-serif",
-            fontSizeBase: "16px",
-            borderRadius: "10px",
-            spacingUnit: "4px",
-          },
-          rules: {
-            ".Input": {
-              border: "1px solid #cdd6e0",
-              boxShadow: "none",
-              padding: "12px",
-            },
-            ".Input:focus": {
-              border: "1px solid #002855",
-              boxShadow: "0 0 0 3px rgba(0,40,85,0.15)",
-            },
-            ".Label": {
-              fontWeight: "600",
-              color: "#14202d",
-            },
-          },
-        },
+        appearance: elementsAppearance,
       }}
     >
       <CheckoutForm returnUrl={returnUrl} label={label} />

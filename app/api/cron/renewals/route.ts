@@ -4,8 +4,9 @@ import { stripe } from "@/lib/stripe/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { renewalReminderEmail } from "@/lib/email/templates";
+import { archivePending } from "@/lib/archive";
 
-// Daily maintenance job (Vercel Cron). Two sweeps:
+// Daily maintenance job (Vercel Cron):
 //   1. Renewal reminders — one email per member per renewal cycle, in the 30 days
 //      before dues_paid_until.
 //   2. Expiry backstop — flip active members whose coverage has actually lapsed
@@ -15,6 +16,7 @@ import { renewalReminderEmail } from "@/lib/email/templates";
 // runtime + never cached.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const REMINDER_WINDOW_DAYS = 30;
 
@@ -106,8 +108,16 @@ export async function GET(req: Request) {
     releasedSubscriptions += 1;
   }
 
+  // --- 4. Google Drive catch-up ---------------------------------------------
+  // Saves any invoice, receipt or registration that did not reach Drive yet.
+  const drive = await archivePending().catch((e: Error) => {
+    console.error("[drive] catch-up failed:", e.message);
+    return null;
+  });
+
   return NextResponse.json({
     ok: true,
+    drive,
     remindersConsidered: dueSoon?.length ?? 0,
     remindersSent,
     expired: lapsed?.length ?? 0,

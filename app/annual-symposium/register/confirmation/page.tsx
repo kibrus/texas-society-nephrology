@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Button, Container, Icon } from "@/components/ui";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { archiveLater } from "@/lib/archive";
 import { stripe } from "@/lib/stripe/server";
 import { annualSymposium } from "@/lib/site";
 import { completeTicketPayment, getRegistration } from "@/lib/symposium-registrations";
@@ -26,7 +27,11 @@ export default async function ConfirmationPage({
   let processing = false;
   if (reg.status === "pending" && reg.stripe_payment_intent_id) {
     const intent = await stripe.paymentIntents.retrieve(reg.stripe_payment_intent_id);
-    reg = (await completeTicketPayment(intent)) ?? reg;
+    const completed = await completeTicketPayment(intent);
+    if (completed) {
+      reg = completed;
+      archiveLater({ registrationId: reg.id });
+    }
     // "succeeded" only matters here if it could not be completed yet; never tell
     // someone who paid that they were not charged.
     processing = intent.status === "processing" || intent.status === "succeeded";

@@ -10,6 +10,8 @@ import {
   adminNewMemberEmail,
 } from "@/lib/email/templates";
 import { completeRegistration, completeTicketPayment } from "@/lib/symposium-registrations";
+import { archiveLater } from "@/lib/archive";
+import { invoiceReceiptPdf } from "@/lib/receipts";
 
 // Stripe webhook endpoint. This is the ONLY place membership is activated or
 // renewed — never trust the browser. Signature is verified against the raw
@@ -20,6 +22,7 @@ import { completeRegistration, completeTicketPayment } from "@/lib/symposium-reg
 // the Edge runtime would mangle it). Must never be cached.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60; // leaves time to save copies to Google Drive
 
 // Turn a Stripe unix timestamp into a YYYY-MM-DD date (profiles.dues_paid_until
 // and payments.period_* are DATE columns).
@@ -75,10 +78,12 @@ export async function POST(req: Request) {
       case "invoice.paid":
         await handleInvoicePaid(event.data.object as Stripe.Invoice);
         break;
-      case "payment_intent.succeeded":
+      case "payment_intent.succeeded": {
         // One-time symposium tickets. Ignores dues payments (no registration_id).
-        await completeTicketPayment(event.data.object as Stripe.PaymentIntent);
+        const reg = await completeTicketPayment(event.data.object as Stripe.PaymentIntent);
+        if (reg) archiveLater({ registrationId: reg.id });
         break;
+      }
       case "invoice.payment_failed":
         await handleInvoicePaymentFailed(event.data.object as Stripe.Invoice);
         break;
@@ -162,6 +167,7 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
         stripe_payment_intent_id: customerIdOf(invoiceObj.payment_intent),
         stripe_hosted_invoice_url: invoice.hosted_invoice_url ?? null,
         stripe_invoice_pdf_url: invoice.invoice_pdf ?? null,
+        livemode: invoice.livemode,
       },
       { onConflict: "stripe_invoice_id" },
     );
@@ -172,8 +178,12 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
   if (invoice.billing_reason === "subscription_create" && subscriptionId) {
     const subscription = await stripe.subscriptions.retrieve(subscriptionId);
     const registrationId = subscription.metadata.registration_id;
-    if (registrationId) await completeRegistration(registrationId);
+    if (registrationId) {
+      await completeRegistration(registrationId);
+      archiveLater({ registrationId });
+    }
   }
+  if (invoice.id) archiveLater({ invoiceId: invoice.id });
 
   // Welcome / renewal receipt. Deduped on the invoice id so a redelivery or a
   // reclaimed event won't email twice. Best-effort — never blocks activation.
@@ -183,13 +193,17 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
     amountCents: invoice.amount_paid ?? 0,
     ticketCents,
     periodEnd,
-    invoiceUrl: invoice.hosted_invoice_url ?? null,
+  });
+  const receiptPdf = await invoiceReceiptPdf(invoice).catch((e: Error) => {
+    console.error("[webhook] receipt PDF not attached:", e.message);
+    return null;
   });
   await sendTransactionalEmail({
     dedupeKey: `receipt:${invoice.id}`,
     type: "receipt",
     to: profile.email,
     ...receipt,
+    ...(receiptPdf ? { attachments: [{ filename: "TSN-receipt.pdf", content: receiptPdf }] } : {}),
   });
 
   // Notify staff when a brand-new member joins (not on renewals). Deduped per
@@ -209,13 +223,13 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
       amountCents: invoice.amount_paid ?? 0,
       ticketCents,
       activeUntil: periodEnd,
-      invoiceUrl: invoice.hosted_invoice_url ?? null,
     });
     await sendTransactionalEmail({
       dedupeKey: `admin_new_member:${profile.id}`,
       type: "admin_new_member",
       to: adminRecipients,
       ...notice,
+      ...(receiptPdf ? { attachments: [{ filename: "TSN-receipt.pdf", content: receiptPdf }] } : {}),
     });
   }
 }
@@ -242,12 +256,7 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
   // signup (pending_payment), where they're already on the payment page seeing
   // the inline error. Deduped on the invoice id so retries don't re-email.
   if (profile.membership_status !== "pending_payment") {
-    const updateUrl =
-      invoice.hosted_invoice_url ?? `${serverEnv.NEXT_PUBLIC_SITE_URL}/member`;
-    const failed = paymentFailedEmail({
-      firstName: profile.first_name,
-      updateUrl,
-    });
+    const failed = paymentFailedEmail({ firstName: profile.first_name });
     await sendTransactionalEmail({
       dedupeKey: `payment_failed:${invoice.id}`,
       type: "payment_failed",
@@ -260,10 +269,12 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
   // member (first charge failed) simply stays pending and can retry payment.
   if (profile.membership_status !== "active") return;
 
-  // Still covered through the paid period? Leave them active — dunning will
-  // retry. Mark expired only once coverage has genuinely lapsed.
+  // Still covered beyond today? Leave them active. A renewal is charged on the
+  // day coverage ends, so a failed one lapses right away: that is what shows the
+  // member "Renew membership" (with a new card) on their account. If Stripe's
+  // retry succeeds first, invoice.paid makes them active again.
   const today = new Date().toISOString().slice(0, 10);
-  if (profile.dues_paid_until && profile.dues_paid_until >= today) return;
+  if (profile.dues_paid_until && profile.dues_paid_until > today) return;
 
   await admin
     .from("profiles")

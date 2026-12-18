@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import { Container, Icon } from "@/components/ui";
+import { TicketPrice } from "@/components/events/TicketPrice";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { getSessionContext } from "@/lib/auth";
 import { ensurePaymentClientSecret } from "@/lib/stripe/subscription";
 import { publicEnv } from "@/lib/env/public";
-import { TIER_OPTIONS, type Tier } from "@/lib/membership";
-import { DUES_CENTS, usd } from "@/lib/symposium";
+import { TIER_OPTIONS, type Profession, type Tier } from "@/lib/membership";
+import { DUES_CENTS, quote, usd } from "@/lib/symposium";
 import { getPendingJoinRegistration } from "@/lib/symposium-registrations";
 import { PaymentForm } from "./PaymentForm";
 
@@ -70,10 +71,13 @@ export default async function PaymentPage() {
                 <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-5 sm:px-7">
                   <div>
                     <div className="text-[16px] font-semibold text-navy">2027 Annual Symposium ticket</div>
-                    <div className="text-[14px] text-slate">Member rate, one-time</div>
+                    <div className="text-[14px] text-slate">Member discount, one-time</div>
                   </div>
-                  <div className="text-[22px] font-bold text-navy">
-                    {registration.ticket_cents === 0 ? "Free" : usd(registration.ticket_cents)}
+                  <div className="text-right text-[22px] font-bold text-navy">
+                    <TicketPrice
+                      regularCents={quote(registration.role as Profession, "non_member").ticketCents}
+                      cents={registration.ticket_cents}
+                    />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-5 sm:px-7">

@@ -21,6 +21,8 @@ export type Database = {
           amount_cents: number
           created_at: string
           drive_file_id: string | null
+          drive_saved_at: string | null
+          livemode: boolean
           id: string
           period_end: string
           period_start: string
@@ -36,6 +38,8 @@ export type Database = {
           amount_cents: number
           created_at?: string
           drive_file_id?: string | null
+          drive_saved_at?: string | null
+          livemode?: boolean
           id?: string
           period_end: string
           period_start: string
@@ -51,6 +55,8 @@ export type Database = {
           amount_cents?: number
           created_at?: string
           drive_file_id?: string | null
+          drive_saved_at?: string | null
+          livemode?: boolean
           id?: string
           period_end?: string
           period_start?: string
@@ -204,6 +210,12 @@ export type Database = {
         }
         Relationships: []
       }
+      drive_files: {
+        Row: { key: string; file_id: string; created_at: string }
+        Insert: { key: string; file_id: string; created_at?: string }
+        Update: { key?: string; file_id?: string; created_at?: string }
+        Relationships: []
+      }
       symposium_registrations: {
         Row: {
           city: string | null
@@ -217,6 +229,7 @@ export type Database = {
           livemode: boolean
           membership_choice: string
           paid_at: string | null
+          drive_saved_at: string | null
           phone: string
           role: string
           state: string | null
@@ -240,6 +253,7 @@ export type Database = {
           livemode: boolean
           membership_choice: string
           paid_at?: string | null
+          drive_saved_at?: string | null
           phone: string
           role: string
           state?: string | null
@@ -263,6 +277,7 @@ export type Database = {
           livemode?: boolean
           membership_choice?: string
           paid_at?: string | null
+          drive_saved_at?: string | null
           phone?: string
           role?: string
           state?: string | null

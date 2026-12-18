@@ -32,6 +32,10 @@ const ServerEnvSchema = z.object({
   // Same format: who gets each symposium registration + the attached list.
   // Falls back to MEMBER_NOTIFICATION_EMAILS.
   SYMPOSIUM_NOTIFICATION_EMAILS: z.string().optional(),
+  // Google Drive copies of invoices and receipts. Either one unset = feature off.
+  // KEY is the full contents of the service account's JSON key file.
+  GOOGLE_SERVICE_ACCOUNT_KEY: z.string().optional(),
+  GOOGLE_DRIVE_FOLDER_ID: z.string().optional(),
 });
 
 const parsed = ServerEnvSchema.safeParse(process.env);

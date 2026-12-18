@@ -91,7 +91,6 @@ export function receiptEmail(args: {
   amountCents: number; // everything paid on the invoice
   ticketCents: number; // the part that was a symposium ticket (usually 0)
   periodEnd: string | null;
-  invoiceUrl: string | null;
 }): Email {
   const tierLabel = TIER_LABELS[args.tier] ?? args.tier;
   const rows: [string, string][] = [
@@ -109,9 +108,8 @@ export function receiptEmail(args: {
   const html = layout({
     heading: "Payment received",
     bodyHtml,
-    button: args.invoiceUrl
-      ? { label: "View invoice", url: args.invoiceUrl }
-      : { label: "Go to my account", url: `${SITE}/member` },
+    // Not a Stripe link: those expire. Billing history opens a fresh one.
+    button: { label: "View invoices and receipts", url: `${SITE}/member/invoices` },
   });
 
   const text = [
@@ -121,7 +119,7 @@ export function receiptEmail(args: {
     "",
     ...rows.map(([k, v]) => `${k}: ${v}`),
     "",
-    args.invoiceUrl ? `View invoice: ${args.invoiceUrl}` : `Account: ${SITE}/member`,
+    `Invoices and receipts: ${SITE}/member/invoices`,
   ].join("\n");
 
   return { subject, html, text };
@@ -140,7 +138,6 @@ export function adminNewMemberEmail(args: {
   amountCents: number;
   ticketCents: number;
   activeUntil: string | null;
-  invoiceUrl: string | null; // Stripe hosted invoice/receipt (same as the member's)
 }): Email {
   const fullName = `${args.firstName} ${args.lastName}`.trim();
   const tierLabel = TIER_LABELS[args.tier] ?? args.tier;
@@ -156,47 +153,36 @@ export function adminNewMemberEmail(args: {
   ];
   const subject = `New TSN member: ${fullName}`;
   const bodyHtml = `
-    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">A new member has completed payment and been activated. Their registration details:</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">A new member has completed payment and been activated. Their receipt is attached. Their registration details:</p>
     ${rowsHtml(rows)}`;
-  const html = layout({
-    heading: "New member activated",
-    bodyHtml,
-    button: args.invoiceUrl
-      ? { label: "View invoice / receipt", url: args.invoiceUrl }
-      : undefined,
-  });
+  const html = layout({ heading: "New member activated", bodyHtml });
   const text = [
-    "A new member has completed payment and been activated.",
+    "A new member has completed payment and been activated. Their receipt is attached.",
     "",
     ...rows.map(([k, v]) => `${k}: ${v}`),
-    "",
-    args.invoiceUrl ? `Invoice / receipt: ${args.invoiceUrl}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
+  ].join("\n");
   return { subject, html, text };
 }
 
 // Sent on invoice.payment_failed — dues charge (usually a renewal) didn't go through.
-export function paymentFailedEmail(args: {
-  firstName: string;
-  updateUrl: string;
-}): Email {
+export function paymentFailedEmail(args: { firstName: string }): Email {
+  // Our own renew page, not Stripe's hosted invoice (which shows a postal address).
+  const renewUrl = `${SITE}/member/renew`;
   const subject = "Action needed: your TSN dues payment failed";
   const bodyHtml = `
     <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Hi ${escapeHtml(args.firstName)},</p>
-    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">We weren't able to process your TSN membership dues. We'll retry automatically, but you can update your payment method now to avoid any interruption to your membership.</p>`;
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">We weren't able to process your TSN membership dues. We'll retry automatically, but you can sign in and renew with a different card now to avoid any interruption to your membership.</p>`;
   const html = layout({
     heading: "We couldn't process your payment",
     bodyHtml,
-    button: { label: "Update payment", url: args.updateUrl },
+    button: { label: "Renew with a different card", url: renewUrl },
   });
   const text = [
     `Hi ${args.firstName},`,
     "",
-    "We weren't able to process your TSN membership dues. We'll retry automatically, but you can update your payment method now to avoid any interruption.",
+    "We weren't able to process your TSN membership dues. We'll retry automatically, but you can sign in and renew with a different card now to avoid any interruption.",
     "",
-    `Update payment: ${args.updateUrl}`,
+    `Renew: ${renewUrl}`,
   ].join("\n");
   return { subject, html, text };
 }
@@ -213,7 +199,7 @@ export function renewalReminderEmail(args: {
     const subject = "Your TSN membership renews soon";
     const bodyHtml = `
       <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Hi ${escapeHtml(args.firstName)},</p>
-      <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">This is a courtesy reminder that your TSN membership will renew automatically on <strong>${date}</strong>. No action is needed. If your card has changed, you can update it from your account.</p>`;
+      <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">This is a courtesy reminder that your TSN membership will renew automatically on <strong>${date}</strong>. No action is needed. If your card has changed, you can <a href="${SITE}/member/card" style="color:#002855;font-weight:600;">update your card</a> from your account before then.</p>`;
     const html = layout({
       heading: "Membership renewing soon",
       bodyHtml,
@@ -222,8 +208,9 @@ export function renewalReminderEmail(args: {
     const text = [
       `Hi ${args.firstName},`,
       "",
-      `Your TSN membership will renew automatically on ${date}. No action is needed — update your card from your account if it has changed.`,
+      `Your TSN membership will renew automatically on ${date}. No action is needed. If your card has changed, update it before then.`,
       "",
+      `Update card: ${SITE}/member/card`,
       `Account: ${SITE}/member`,
     ].join("\n");
     return { subject, html, text };
