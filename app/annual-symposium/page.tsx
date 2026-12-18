@@ -4,7 +4,6 @@ import { ArrowLink, Button, Container, Icon, Status } from "@/components/ui";
 import { Agenda } from "@/components/events/Agenda";
 import { annualSymposium, callForAbstracts } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
-import { programHighlights, splitSession, startTime } from "./program";
 import styles from "./am.module.css";
 
 export const metadata = { title: "Annual Symposium · TSN" };
@@ -17,7 +16,6 @@ const PHOTOS: { src: string; alt: string; caption: string; area: "a" | "b" | "c"
 export default function AnnualSymposiumPage() {
   const past = isPastDate(annualSymposium.isoDate);
   const hasSchedule = annualSymposium.schedule.length > 0;
-  const highlights = programHighlights();
 
   return (
     <>
@@ -80,24 +78,35 @@ export default function AnnualSymposiumPage() {
               </Button>
             </div>
           </div>
+        </Container>
+      </section>
 
-          {highlights.length > 0 && (
-            <div className="glass-panel fade-up" style={{ animationDelay: ".15s" }}>
-              <h2 className={styles.panelTitle}>Program highlights</h2>
-              {highlights.map((slot) => {
-                const { title, speaker } = splitSession(slot.session);
-                return (
-                  <div key={slot.time} className={styles.talk}>
-                    <time>{startTime(slot.time)}</time>
-                    <div>
-                      <b>{title}</b>
-                      {speaker && <span>{speaker}</span>}
-                    </div>
-                  </div>
-                );
-              })}
+      {/* Exhibit or sponsor */}
+      <section className="pt-12 md:pt-14">
+        <Container>
+          <div className="card-line rv flex flex-col gap-4 p-6 sm:p-7 md:flex-row md:items-center md:justify-between md:gap-10">
+            <div>
+              <h2 className="font-serif text-[1.35rem] font-bold leading-snug text-navy">
+                Exhibit or sponsor
+              </h2>
+              <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-slate">
+                If you would like to exhibit or sponsor the Texas Society of Nephrology Annual
+                Symposium, please contact us at{" "}
+                <a
+                  href="mailto:contact@txsocietyofnephrology.org"
+                  className="break-words font-semibold text-navy underline underline-offset-4"
+                >
+                  contact@txsocietyofnephrology.org
+                </a>
+                .
+              </p>
             </div>
-          )}
+            <div className="shrink-0">
+              <Button href="mailto:contact@txsocietyofnephrology.org" variant="outline">
+                <Icon name="mail" size={17} /> Email us
+              </Button>
+            </div>
+          </div>
         </Container>
       </section>
 
@@ -177,10 +186,6 @@ export default function AnnualSymposiumPage() {
                     <Icon name="check" size={18} className="mt-[3px] shrink-0" />
                     Welcome at the cocktail hour
                   </li>
-                  <li>
-                    <Icon name="check" size={18} className="mt-[3px] shrink-0" />
-                    Free to enjoy the resort during sessions
-                  </li>
                 </ul>
                 {!past && (
                   <Button href="/annual-symposium/register" variant="white" arrow>
@@ -215,22 +220,6 @@ export default function AnnualSymposiumPage() {
                   Program and details coming soon.
                 </p>
               )}
-              <div className="card-line rv mt-10 p-6 sm:p-7">
-                <h2 className="font-serif text-[1.35rem] font-bold leading-snug text-navy">
-                  Exhibit or sponsor
-                </h2>
-                <p className="mt-2 text-[16px] leading-relaxed text-slate">
-                  If you would like to exhibit or sponsor the Texas Society of Nephrology Annual
-                  Symposium, please contact us at{" "}
-                  <a
-                    href="mailto:contact@txsocietyofnephrology.org"
-                    className="break-words font-semibold text-navy underline underline-offset-4"
-                  >
-                    contact@txsocietyofnephrology.org
-                  </a>
-                  .
-                </p>
-              </div>
             </div>
 
             <article className="card card-hover rv" style={{ transitionDelay: ".1s" }}>

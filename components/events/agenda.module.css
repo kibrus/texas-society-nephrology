@@ -1,0 +1,264 @@
+/* Symposium agenda: a day timeline. Times sit on the left of a rail; talks are
+   open rows, the keynote is the single filled block, lunch is a tinted band,
+   breaks are a quiet dashed gap in the rail. */
+.agenda {
+  --rail: #c9d6e4;
+  --time-col: 104px;
+  --rail-col: 34px;
+  display: grid;
+  gap: 44px;
+}
+.partTitle {
+  margin-left: calc(var(--time-col) + var(--rail-col));
+  padding-bottom: 14px;
+  font-family: var(--font-merriweather), Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--slate);
+}
+.list {
+  display: grid;
+}
+.row {
+  display: grid;
+  grid-template-columns: var(--time-col) var(--rail-col) minmax(0, 1fr);
+}
+
+/* Time */
+.when {
+  padding-top: 2px;
+  text-align: right;
+}
+.clock {
+  display: block;
+  font-family: var(--font-merriweather), Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+.clock small {
+  margin-left: 4px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.length {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* Rail */
+.rail {
+  position: relative;
+}
+.rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--rail);
+}
+.row:first-child .rail::before {
+  top: 12px;
+}
+.row:last-child .rail::before {
+  bottom: auto;
+  height: 12px;
+}
+.rail i {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  border: 2px solid var(--navy);
+  background: #fff;
+}
+
+/* Talk */
+.what {
+  min-width: 0;
+  padding-bottom: 34px;
+}
+.row:last-child .what {
+  padding-bottom: 0;
+}
+.title {
+  font-family: var(--font-merriweather), Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+.detail {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--slate);
+}
+.speakers {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.moderators {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  font-size: 14.5px;
+  color: var(--slate);
+}
+.modLabel {
+  color: var(--muted);
+}
+.person {
+  white-space: nowrap;
+}
+.tba {
+  margin-top: 10px;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* Keynote: the one filled block on the page */
+.keynote .rail i {
+  width: 17px;
+  height: 17px;
+  margin-left: -8.5px;
+  top: 7px;
+  background: var(--navy);
+  box-shadow: 0 0 0 5px rgba(0, 40, 85, 0.12);
+}
+.keynote .block {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 32px 30px;
+  border-radius: 6px 22px 22px 22px;
+  color: #fff;
+  background:
+    radial-gradient(520px 300px at 100% 0%, rgba(86, 160, 255, 0.34), transparent 65%),
+    linear-gradient(150deg, #002855 0%, #06376f 100%);
+}
+.tag {
+  font-family: var(--font-merriweather), Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.78);
+}
+.keynote .title {
+  margin-top: 6px;
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.keynote .speakers {
+  margin-top: 18px;
+  font-size: 18px;
+  color: #fff;
+}
+.keynote .moderators,
+.keynote .modLabel {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+/* Lunch, exhibits and posters: not a talk, so a tinted band */
+.interlude .rail i {
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.interlude .block {
+  padding: 18px 22px;
+  border-radius: 14px;
+  background: #eaf1f9;
+}
+.interlude .title {
+  font-size: 1.1rem;
+}
+
+/* Breaks: a quiet gap */
+.pause .rail::before {
+  background: repeating-linear-gradient(to bottom, var(--rail) 0 5px, transparent 5px 10px);
+}
+.pause .rail i {
+  display: none;
+}
+.pause .clock {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.pause .clock small {
+  font-size: 12px;
+  font-weight: 500;
+}
+.pause .length {
+  display: none;
+}
+.pause .what {
+  padding-bottom: 30px;
+}
+.pauseText {
+  font-size: 14.5px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .agenda {
+    --time-col: 62px;
+    --rail-col: 26px;
+    gap: 36px;
+  }
+  .clock {
+    font-size: 1.15rem;
+  }
+  .clock small {
+    display: block;
+    margin: 1px 0 0;
+    font-size: 11.5px;
+  }
+  .length {
+    font-size: 12px;
+  }
+  .rail i {
+    top: 6px;
+  }
+  .title {
+    font-size: 1.08rem;
+  }
+  .keynote .block {
+    padding: 22px 20px;
+  }
+  .speakers {
+    gap: 2px 16px;
+  }
+  .pause .clock small {
+    display: inline;
+    margin-left: 3px;
+  }
+}
