@@ -112,40 +112,18 @@ export default function AnnualSymposiumPage() {
 
       {/* Agenda */}
       {hasSchedule && (
-        <section className="pad" id="agenda">
+        <section className={`pad ${styles.agendaBand}`} id="agenda">
           <Container>
-            <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
-              <div className="lg:sticky lg:top-[calc(var(--header-h)+32px)]">
-                <h2 className="h-display rv">Agenda</h2>
-                <p className="rv mt-4 text-[17.5px] leading-relaxed text-slate">
-                  {annualSymposium.dateLabel}, {annualSymposium.timeLabel}.
-                </p>
-                <dl className="rv mt-7 grid gap-5 text-[16px]">
-                  <div>
-                    <dt className="text-[14px] font-semibold text-muted">Conference chairman</dt>
-                    <dd className="mt-1 font-semibold text-ink">{annualSymposium.chair}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[14px] font-semibold text-muted">Focused agenda</dt>
-                    <dd className="mt-2 flex flex-wrap gap-2">
-                      {annualSymposium.focus.map((f) => (
-                        <span key={f} className={styles.chip}>
-                          {f}
-                        </span>
-                      ))}
-                    </dd>
-                  </div>
-                </dl>
-                {!past && (
-                  <div className="rv mt-8">
-                    <Button href="/annual-symposium/register" arrow>
-                      Register
-                    </Button>
-                  </div>
-                )}
-              </div>
-              <Agenda schedule={annualSymposium.schedule} />
-            </div>
+            <Agenda
+              schedule={annualSymposium.schedule}
+              overview={{
+                dateLabel: annualSymposium.dateLabel,
+                timeLabel: annualSymposium.timeLabel,
+                chair: annualSymposium.chair,
+                focus: annualSymposium.focus,
+                registerHref: past ? undefined : "/annual-symposium/register",
+              }}
+            />
           </Container>
         </section>
       )}

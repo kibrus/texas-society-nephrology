@@ -36,7 +36,7 @@ export default function SchedulePage() {
                 Program and details coming soon.
               </p>
             ) : (
-            <div className="mt-10 max-w-4xl">
+            <div className="mt-10">
               <Agenda schedule={annualSymposium.schedule} />
             </div>
             )}

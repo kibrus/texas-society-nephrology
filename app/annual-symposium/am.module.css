@@ -302,3 +302,8 @@
     gap: 32px;
   }
 }
+
+/* Soft band behind the agenda so the white session cards stand off the page */
+.agendaBand {
+  background: linear-gradient(180deg, #fff 0, var(--surface) 220px, var(--surface) calc(100% - 160px), #fff 100%);
+}
