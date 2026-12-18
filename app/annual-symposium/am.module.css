@@ -150,18 +150,7 @@
 .stayHead {
   max-width: 680px;
 }
-.kicker {
-  display: inline-flex;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.08);
-  font-size: 14px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.92);
-}
 .stayHead h2 {
-  margin-top: 18px;
   color: #fff;
   font-family: var(--font-merriweather), Georgia, serif;
   font-size: clamp(2rem, 3.6vw, 3.1rem);

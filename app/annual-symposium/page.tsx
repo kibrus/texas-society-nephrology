@@ -133,7 +133,6 @@ export default function AnnualSymposiumPage() {
         <Container>
           <div className={PHOTOS.length ? undefined : styles.stayRow}>
             <div className={styles.stayHead}>
-              <p className={`${styles.kicker} rv`}>Spouses and partners welcome</p>
               <h2 id="stay-title" className="rv">
                 Bring your spouse
               </h2>

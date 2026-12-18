@@ -63,10 +63,9 @@ export const navigation: NavItem[] = [
     href: "/annual-symposium",
     phase: 1,
     children: [
-      { label: "Overview", href: "/annual-symposium", phase: 1 },
-      { label: "Schedule", href: "/annual-symposium/schedule", phase: 1 },
+      { label: "Register", href: "/annual-symposium/register", phase: 1 },
+      { label: "Agenda", href: "/annual-symposium#agenda", phase: 1 },
       { label: "Abstract Submission", href: "/annual-symposium/abstracts", phase: 1 },
-      { label: "Register", href: "/annual-symposium/register", phase: 3 },
     ],
   },
 ];

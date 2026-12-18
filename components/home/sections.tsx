@@ -301,7 +301,7 @@ export function AnnualSymposiumBand() {
               {past ? "Review program" : "Learn more"}
             </Button>
             {past ? (
-              <Button href="/annual-symposium/schedule" variant="glass">
+              <Button href="/annual-symposium#agenda" variant="glass">
                 Schedule
               </Button>
             ) : (
