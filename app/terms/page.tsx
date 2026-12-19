@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 const LAST_UPDATED = "August 25, 2026";
-const CONTACT_EMAIL = "support@txsocietyofnephrology.org";
+const CONTACT_EMAIL = "contact@txsocietyofnephrology.org";
 
 const SECTIONS = [
   { id: "eligibility-and-accounts", label: "1. Eligibility and Accounts" },
@@ -176,8 +176,8 @@ export default function TermsPage() {
               <section id="intellectual-property" aria-labelledby="intellectual-property-h">
                 <H2 id="intellectual-property-h">8. Intellectual Property</H2>
                 <P>
-                  The website and its content — including text, graphics, logos, the TSN
-                  name and marks, and educational materials — are owned by or licensed to
+                  The website and its content, including text, graphics, logos, the TSN
+                  name and marks, and educational materials, are owned by or licensed to
                   TSN and are protected by intellectual property laws. Except for the
                   limited license granted above, no rights are transferred to you. You may
                   not use TSN&rsquo;s name, logo, or marks without our prior written

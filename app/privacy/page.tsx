@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 const LAST_UPDATED = "August 25, 2026";
-const CONTACT_EMAIL = "support@txsocietyofnephrology.org";
+const CONTACT_EMAIL = "contact@txsocietyofnephrology.org";
 
 const SECTIONS = [
   { id: "information-we-collect", label: "Information We Collect" },
@@ -107,7 +107,7 @@ export default function PrivacyPage() {
                     "Phone number",
                     "Professional credentials and practice information",
                     "Account login credentials (passwords are stored in encrypted, hashed form and are never visible to us)",
-                    "Payment information, which is entered on and processed securely by our third-party payment processor — TSN does not store full card numbers on its servers",
+                    "Payment information, which is entered on and processed securely by our third-party payment processor. TSN does not store full card numbers on its servers",
                     "Any additional information you choose to provide",
                   ]}
                 />
@@ -139,7 +139,7 @@ export default function PrivacyPage() {
                   Our website uses cookies and similar technologies to keep you signed
                   in, remember preferences, secure your session, and understand
                   aggregate usage. You may disable cookies in your browser settings,
-                  though some features — including member sign-in — may not function
+                  though some features, including member sign-in, may not function
                   properly without them.
                 </P>
               </section>
