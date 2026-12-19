@@ -78,6 +78,20 @@ export async function getPendingJoinRegistration(
   return reg;
 }
 
+// Drops this person's unpaid "Join TSN" tickets, so their dues can be paid on
+// their own. Paid registrations are never touched.
+export async function cancelPendingJoinRegistrations(userId: string): Promise<void> {
+  const { error } = await createSupabaseAdminClient()
+    .from("symposium_registrations")
+    .update({ status: "cancelled" })
+    .eq("event_slug", SYMPOSIUM_EVENT_SLUG)
+    .eq("livemode", STRIPE_LIVEMODE)
+    .eq("user_id", userId)
+    .eq("membership_choice", "join")
+    .eq("status", "pending");
+  if (error) throw new Error(error.message);
+}
+
 export async function getRegistrationBySubscription(
   subscriptionId: string | null,
 ): Promise<Registration | null> {

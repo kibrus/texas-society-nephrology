@@ -9,6 +9,7 @@ import { TIER_OPTIONS, type Profession, type Tier } from "@/lib/membership";
 import { DUES_CENTS, quote, usd } from "@/lib/symposium";
 import { getPendingJoinRegistration } from "@/lib/symposium-registrations";
 import { PaymentForm } from "./PaymentForm";
+import { removeTicket } from "./actions";
 
 export const metadata = { title: "Complete payment · TSN" };
 
@@ -86,6 +87,18 @@ export default async function PaymentPage() {
                     {usd(duesCents + registration.ticket_cents)}
                   </div>
                 </div>
+                <form
+                  action={removeTicket}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-6 py-3.5 text-[14px] text-slate sm:px-7"
+                >
+                  <span>Not coming to the symposium?</span>
+                  <button
+                    type="submit"
+                    className="font-semibold text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy"
+                  >
+                    Pay for membership only ({usd(duesCents)})
+                  </button>
+                </form>
               </>
             )}
             <div className="flex items-start gap-2.5 border-t border-line bg-surface-2 px-6 py-3.5 sm:px-7">
