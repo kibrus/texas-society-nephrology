@@ -153,6 +153,10 @@ export default async function MemberPage() {
                 </div>
 
                 <div className="border-t border-line px-7 py-5">
+                  <ArrowLink href="/member/email">Change email</ArrowLink>
+                </div>
+
+                <div className="border-t border-line px-7 py-5">
                   <ArrowLink href="/member/password">Change password</ArrowLink>
                 </div>
               </div>

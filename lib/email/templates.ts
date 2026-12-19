@@ -268,6 +268,69 @@ type SymposiumDetails = {
   duesCents: number;
 };
 
+// "Change my email": the code goes to the NEW address.
+export function emailChangeCodeEmail(args: { code: string; minutes: number }): Email {
+  const subject = `${args.code} is your TSN verification code`;
+  const html = layout({
+    heading: "Confirm your new email",
+    bodyHtml: `
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Enter this code on the TSN website to use this address for your TSN account.</p>
+    <p style="font-size:30px;font-weight:700;letter-spacing:0.25em;margin:20px 0;color:#0D1F3C;">${escapeHtml(args.code)}</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">The code works for ${args.minutes} minutes. If you did not ask for this, you can ignore this email. Nothing changes without the code.</p>`,
+    footer: "You received this email because someone asked to use this address for a TSN account.",
+  });
+  const text = [
+    `Your TSN verification code is ${args.code}`,
+    "",
+    `Enter it on the TSN website to use this address for your TSN account. The code works for ${args.minutes} minutes.`,
+    "",
+    "If you did not ask for this, you can ignore this email. Nothing changes without the code.",
+  ].join("\n");
+  return { subject, html, text };
+}
+
+// Sent to the OLD address after the email on an account was changed.
+export function emailChangedEmail(args: { firstName: string; newEmail: string }): Email {
+  const subject = "Your TSN account email was changed";
+  const html = layout({
+    heading: "Your email was changed",
+    bodyHtml: `
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Hi ${escapeHtml(args.firstName)},</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">The email on your TSN account was changed to <strong>${escapeHtml(args.newEmail)}</strong>. Use that address to sign in from now on.</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">If you did not make this change, reply to this email right away so we can help.</p>`,
+  });
+  const text = [
+    `Hi ${args.firstName},`,
+    "",
+    `The email on your TSN account was changed to ${args.newEmail}. Use that address to sign in from now on.`,
+    "",
+    "If you did not make this change, reply to this email right away so we can help.",
+  ].join("\n");
+  return { subject, html, text };
+}
+
+// The code that proves someone owns a member email before the member ticket
+// price is given. Sent only to addresses that are active members.
+export function symposiumCodeEmail(args: { code: string; minutes: number }): Email {
+  const subject = `${args.code} is your TSN verification code`;
+  const html = layout({
+    heading: "Your verification code",
+    bodyHtml: `
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Enter this code to finish registering for the ${escapeHtml(annualSymposium.title)} at the TSN member price.</p>
+    <p style="font-size:30px;font-weight:700;letter-spacing:0.25em;margin:20px 0;color:#0D1F3C;">${escapeHtml(args.code)}</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">The code works for ${args.minutes} minutes. If you did not start a symposium registration, you can ignore this email. Nothing happens without the code.</p>`,
+    footer: "You received this email because someone used this address to register for the TSN Annual Symposium as a member.",
+  });
+  const text = [
+    `Your TSN verification code is ${args.code}`,
+    "",
+    `Enter it to finish registering for the ${annualSymposium.title} at the TSN member price. The code works for ${args.minutes} minutes.`,
+    "",
+    "If you did not start a symposium registration, you can ignore this email. Nothing happens without the code.",
+  ].join("\n");
+  return { subject, html, text };
+}
+
 // Ticket confirmation, sent to everyone who registers for the symposium.
 export function symposiumTicketEmail(args: SymposiumDetails): Email {
   const message = `You are registered for the ${annualSymposium.fullTitle.replace(" – ", " ")} on ${annualSymposium.dateLabel}. More details will be shared soon.`;

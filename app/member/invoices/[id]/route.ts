@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { stripe } from "@/lib/stripe/server";
+import { stripe, STRIPE_LIVEMODE } from "@/lib/stripe/server";
 import { invoicePdf, invoiceReceiptPdf } from "@/lib/receipts";
 
 // Opens a member's own invoice or receipt as a TSN PDF, made on request from
@@ -22,6 +22,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     .select("stripe_invoice_id")
     .eq("id", params.id)
     .eq("profile_id", user.id)
+    .eq("livemode", STRIPE_LIVEMODE)
     .maybeSingle();
   if (!payment?.stripe_invoice_id) return back("/member/invoices");
 

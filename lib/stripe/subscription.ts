@@ -1,6 +1,6 @@
 import "server-only";
 import type Stripe from "stripe";
-import { stripe, TIER_PRICE_IDS } from "./server";
+import { stripe, STRIPE_LIVEMODE, TIER_PRICE_IDS } from "./server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Profile } from "@/lib/auth";
 import type { Tier } from "@/lib/membership";
@@ -69,6 +69,33 @@ export async function ensurePaymentClientSecret(
   profile: Profile,
   registration: Registration | null = null,
 ): Promise<PaymentInitResult> {
+  if (profile.livemode !== STRIPE_LIVEMODE) {
+    // The test site never changes a real membership.
+    if (!STRIPE_LIVEMODE) {
+      return {
+        error: "This account has a real TSN membership, so it cannot be used on the test site.",
+      };
+    }
+    // Live site, account that only ever existed as a sandbox test on staging:
+    // start it over as a real, unpaid account. Its sandbox Stripe ids mean
+    // nothing here and are dropped.
+    const fresh = {
+      livemode: true,
+      membership_status: "pending_payment",
+      dues_paid_until: null,
+      stripe_customer_id: null,
+      stripe_subscription_id: null,
+      cancel_at_period_end: false,
+    };
+    const { error } = await createSupabaseAdminClient()
+      .from("profiles")
+      .update(fresh)
+      .eq("id", profile.id)
+      .eq("livemode", false);
+    if (error) return { error: "Could not initialize payment. Please try again." };
+    profile = { ...profile, ...fresh };
+  }
+
   const priceId = TIER_PRICE_IDS[profile.tier as Tier];
   if (!priceId) return { error: "Unknown membership tier." };
 

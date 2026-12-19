@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { publicEnv } from "@/lib/env/public";
 
 // Access states for the viewer, resolved client-side so the (statically
 // rendered) event page can route each visitor correctly without going dynamic.
@@ -28,11 +29,17 @@ export function WatchRecordingCard({ slug }: { slug: string }) {
       }
       const { data: profile } = await supabase
         .from("profiles")
-        .select("membership_status")
+        .select("membership_status, livemode")
         .eq("id", user.id)
         .maybeSingle();
       if (cancelled) return;
-      setAccess(profile?.membership_status === "active" ? "member" : "inactive");
+      // Staging (test keys) and the live site each recognise only their own members.
+      const live = !publicEnv.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.includes("_test_");
+      setAccess(
+        profile?.membership_status === "active" && profile.livemode === live
+          ? "member"
+          : "inactive",
+      );
     })();
     return () => {
       cancelled = true;

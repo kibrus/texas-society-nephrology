@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
+import { STRIPE_LIVEMODE } from "@/lib/stripe/server";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
@@ -14,6 +15,22 @@ export async function getCurrentUser() {
     data: { user },
   } = await supabase.auth.getUser();
   return user;
+}
+
+// Staging (Stripe sandbox) and the live site share one database, and each only
+// recognises memberships of its own mode (profiles.livemode). A profile from the
+// other mode is shown here as an account that has not paid yet: no status, no
+// dues date and no Stripe ids, so nothing from the other site leaks across.
+export function forThisSite(profile: Profile): Profile {
+  if (profile.livemode === STRIPE_LIVEMODE) return profile;
+  return {
+    ...profile,
+    membership_status: "pending_payment",
+    dues_paid_until: null,
+    stripe_customer_id: null,
+    stripe_subscription_id: null,
+    cancel_at_period_end: false,
+  };
 }
 
 // Single fetch of user + their profile row (RLS restricts to the own row).
@@ -33,7 +50,7 @@ export async function getSessionContext() {
     .eq("id", user.id)
     .maybeSingle();
 
-  return { user, profile: profile as Profile | null };
+  return { user, profile: profile ? forThisSite(profile as Profile) : null };
 }
 
 // Guard for pages that only require a signed-in user (not active membership).

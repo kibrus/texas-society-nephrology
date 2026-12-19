@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { serverEnv } from "@/lib/env/server";
-import { stripe } from "@/lib/stripe/server";
+import { stripe, STRIPE_LIVEMODE } from "@/lib/stripe/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { renewalReminderEmail } from "@/lib/email/templates";
@@ -46,6 +46,7 @@ export async function GET(req: Request) {
   const { data: dueSoon } = await admin
     .from("profiles")
     .select("id, email, first_name, dues_paid_until, cancel_at_period_end")
+    .eq("livemode", STRIPE_LIVEMODE)
     .eq("membership_status", "active")
     .gte("dues_paid_until", today)
     .lte("dues_paid_until", windowEnd);
@@ -74,6 +75,7 @@ export async function GET(req: Request) {
   const { data: lapsed } = await admin
     .from("profiles")
     .update({ membership_status: "expired" })
+    .eq("livemode", STRIPE_LIVEMODE)
     .eq("membership_status", "active")
     .lt("dues_paid_until", today)
     .select("id");
@@ -89,6 +91,7 @@ export async function GET(req: Request) {
   const { data: stuck } = await admin
     .from("profiles")
     .select("id, stripe_subscription_id")
+    .eq("livemode", STRIPE_LIVEMODE)
     .eq("membership_status", "pending_payment")
     .lt("created_at", pendingCutoff)
     .not("stripe_subscription_id", "is", null);

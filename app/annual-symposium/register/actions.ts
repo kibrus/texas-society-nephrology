@@ -3,23 +3,25 @@
 import { z } from "zod";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { archiveLater } from "@/lib/archive";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSignup } from "@/lib/signup";
 import { PROFESSION_VALUES, type Profession } from "@/lib/membership";
 import { MEMBERSHIP_CHOICES, quote, tierForRole } from "@/lib/symposium";
 import {
-  completeRegistration,
+  activeMemberId,
   createRegistration,
   hasPaidRegistration,
   isActiveMember,
   type NewRegistration,
 } from "@/lib/symposium-registrations";
+import { registerMember, startMemberCheck } from "@/lib/symposium-verify";
+import { forThisSite, getSessionContext, type Profile } from "@/lib/auth";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { annualSymposium } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
 import { STATE_VALUES } from "@/lib/us-states";
+import { STRIPE_LIVEMODE } from "@/lib/stripe/server";
 
 export type RegisterState = {
   error?: string;
@@ -108,21 +110,27 @@ export async function register(
       const result = await join(row, role, ip, formData);
       if (typeof result !== "string") return fail(result);
       next = result;
-    } else {
-      if (choice === "member" && !(await isActiveMember(person.email))) {
+    } else if (choice === "member") {
+      const memberId = await activeMemberId(person.email);
+      if (!memberId) {
         return fail({
           membershipError:
             "This email is not a TSN member. If you want to be a member, click “Join TSN and get the member rate.”",
         });
       }
-      const reg = await createRegistration(row);
-      if (price.totalCents === 0) {
-        await completeRegistration(reg.id);
-        archiveLater({ registrationId: reg.id });
-        next = `/annual-symposium/register/confirmation?registration=${reg.id}`;
+      // The member price needs proof that this is their email. Signed in as
+      // that member: go straight on. Anyone else: a code is emailed to it.
+      const { user } = await getSessionContext();
+      if (user?.id === memberId) {
+        next = await registerMember(row, memberId);
       } else {
-        next = `/annual-symposium/register/payment?registration=${reg.id}`;
+        const check = await startMemberCheck(row);
+        if ("error" in check) return fail({ error: check.error });
+        next = `/annual-symposium/register/verify?request=${check.id}`;
       }
+    } else {
+      const reg = await createRegistration(row);
+      next = `/annual-symposium/register/payment?registration=${reg.id}`;
     }
   } catch (e) {
     console.error("[symposium] register failed:", (e as Error).message);
@@ -184,16 +192,25 @@ async function join(
       showPasswordReset: true,
     };
   }
-  const { data: updated, error } = await createSupabaseAdminClient()
+  const admin = createSupabaseAdminClient();
+  const { data: own, error: readError } = await admin
     .from("profiles")
-    .update({ tier, profession: role })
+    .select("*")
     .eq("id", data.user.id)
-    .neq("membership_status", "active")
-    .select("id");
-  if (error) throw new Error(error.message);
-  if (updated.length === 0) {
+    .maybeSingle();
+  if (readError) throw new Error(readError.message);
+  if (!own || forThisSite(own as Profile).membership_status === "active") {
     return { error: "We could not open your TSN account. Please contact us for help." };
   }
+  // The test site never changes a real membership account.
+  if (own.livemode && !STRIPE_LIVEMODE) {
+    return { error: "This account has a real TSN membership, so it cannot be used on the test site." };
+  }
+  const { error } = await admin
+    .from("profiles")
+    .update({ tier, profession: role })
+    .eq("id", own.id);
+  if (error) throw new Error(error.message);
   await createRegistration({ ...row, user_id: data.user.id });
   return "/membership/payment";
 }

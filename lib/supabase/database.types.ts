@@ -87,6 +87,7 @@ export type Database = {
           first_name: string
           id: string
           last_name: string
+          livemode: boolean
           membership_status: string
           phone: string | null
           profession: string
@@ -104,6 +105,7 @@ export type Database = {
           first_name: string
           id: string
           last_name: string
+          livemode?: boolean
           membership_status?: string
           phone?: string | null
           profession: string
@@ -121,6 +123,7 @@ export type Database = {
           first_name?: string
           id?: string
           last_name?: string
+          livemode?: boolean
           membership_status?: string
           phone?: string | null
           profession?: string
@@ -214,6 +217,81 @@ export type Database = {
         Row: { key: string; file_id: string; created_at: string }
         Insert: { key: string; file_id: string; created_at?: string }
         Update: { key?: string; file_id?: string; created_at?: string }
+        Relationships: []
+      }
+      email_change_codes: {
+        Row: {
+          attempts: number
+          code_hash: string
+          created_at: string
+          expires_at: string
+          id: string
+          new_email: string
+          sends: number
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          code_hash: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          new_email: string
+          sends?: number
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          new_email?: string
+          sends?: number
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      symposium_email_codes: {
+        Row: {
+          attempts: number
+          code_hash: string
+          created_at: string
+          details: Json
+          email: string
+          expires_at: string
+          id: string
+          livemode: boolean
+          sends: number
+          used_at: string | null
+        }
+        Insert: {
+          attempts?: number
+          code_hash: string
+          created_at?: string
+          details: Json
+          email: string
+          expires_at: string
+          id?: string
+          livemode: boolean
+          sends?: number
+          used_at?: string | null
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          created_at?: string
+          details?: Json
+          email?: string
+          expires_at?: string
+          id?: string
+          livemode?: boolean
+          sends?: number
+          used_at?: string | null
+        }
         Relationships: []
       }
       symposium_registrations: {

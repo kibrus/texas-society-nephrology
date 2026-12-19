@@ -4,6 +4,7 @@ import { PageHeader, Container, Status } from "@/components/ui";
 import { getSessionContext } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { TIER_LABELS } from "@/lib/membership";
+import { STRIPE_LIVEMODE } from "@/lib/stripe/server";
 
 export const metadata = { title: "Billing history · TSN" };
 
@@ -39,6 +40,7 @@ export default async function InvoicesPage({
     .select(
       "id, created_at, period_start, period_end, tier, amount_cents, status, stripe_invoice_id",
     )
+    .eq("livemode", STRIPE_LIVEMODE)
     .order("created_at", { ascending: false });
 
   const rows = payments ?? [];

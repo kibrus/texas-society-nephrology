@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { stripe } from "@/lib/stripe/server";
+import { stripe, STRIPE_LIVEMODE } from "@/lib/stripe/server";
 import { getCurrentUser } from "@/lib/auth";
 import { PROFESSION_VALUES } from "@/lib/membership";
 import { sendTransactionalEmail } from "@/lib/email/send";
@@ -83,6 +83,7 @@ export async function cancelAutoRenewal(): Promise<CancelState> {
       "stripe_subscription_id, membership_status, dues_paid_until, email, first_name",
     )
     .eq("id", user.id)
+    .eq("livemode", STRIPE_LIVEMODE)
     .maybeSingle();
 
   if (

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { STRIPE_LIVEMODE } from "@/lib/stripe/server";
 import { SIGNUP_EMAIL_COOKIE } from "../signup-shared";
 
 export type VerifyState = { error?: string; resent?: boolean };
@@ -81,6 +82,7 @@ export async function verifyEmail(
       phone: draft.phone,
       membership_status: "pending_payment",
       role: "member",
+      livemode: STRIPE_LIVEMODE,
     });
 
     if (insertError) {

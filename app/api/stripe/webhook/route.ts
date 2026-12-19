@@ -119,6 +119,8 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
       "id, tier, email, first_name, last_name, phone, profession, membership_status",
     )
     .eq("stripe_customer_id", customerId)
+    // Sandbox events only ever touch sandbox memberships, and live only live.
+    .eq("livemode", invoice.livemode)
     .maybeSingle();
 
   if (!profile) return; // No member for this customer — nothing to activate.
@@ -248,6 +250,7 @@ async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
     .from("profiles")
     .select("id, membership_status, dues_paid_until, email, first_name")
     .eq("stripe_customer_id", customerId)
+    .eq("livemode", invoice.livemode)
     .maybeSingle();
 
   if (!profile) return;
@@ -293,6 +296,7 @@ async function handleSubscriptionCanceled(subscription: Stripe.Subscription) {
     .from("profiles")
     .update({ membership_status: "cancelled", cancel_at_period_end: false })
     .eq("stripe_customer_id", customerId)
+    .eq("livemode", subscription.livemode)
     // Ignore old subscriptions that were replaced by a newer one.
     .or(`stripe_subscription_id.is.null,stripe_subscription_id.eq.${subscription.id}`);
 }

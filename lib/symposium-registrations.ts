@@ -38,19 +38,26 @@ export async function hasPaidRegistration(email: string): Promise<boolean> {
   return data.length > 0;
 }
 
-// Active = paid up today, not just flagged active.
-export async function isActiveMember(email: string): Promise<boolean> {
+// Active = paid up today, not just flagged active, and a membership of this
+// site's mode (a sandbox membership from staging is not one on the live site).
+// Returns the member's profile id, or null.
+export async function activeMemberId(email: string): Promise<string | null> {
   const today = new Date().toISOString().slice(0, 10);
   const { data, error } = await createSupabaseAdminClient()
     .from("profiles")
     .select("id")
     // Case-insensitive exact match; escape LIKE wildcards in the address.
     .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+    .eq("livemode", STRIPE_LIVEMODE)
     .eq("membership_status", "active")
     .gte("dues_paid_until", today)
     .limit(1);
   if (error) throw new Error(error.message);
-  return data.length > 0;
+  return data[0]?.id ?? null;
+}
+
+export async function isActiveMember(email: string): Promise<boolean> {
+  return (await activeMemberId(email)) !== null;
 }
 
 // The newest unpaid "Join TSN" registration, i.e. the ticket that still has to
