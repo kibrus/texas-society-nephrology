@@ -1,6 +1,6 @@
 import "server-only";
 import { publicEnv } from "@/lib/env/public";
-import { TIER_LABELS, PROFESSION_LABELS } from "@/lib/membership";
+import { TIER_LABELS, TIER_OPTIONS, PROFESSION_LABELS } from "@/lib/membership";
 import { annualSymposium } from "@/lib/site";
 
 // Plain, inline-styled transactional emails. Kept intentionally simple (no
@@ -231,6 +231,34 @@ export function renewalReminderEmail(args: {
     `Your TSN membership expires on ${date}. Automatic renewal is off, so renew now to keep uninterrupted access.`,
     "",
     `Renew: ${SITE}/member/renew`,
+  ].join("\n");
+  return { subject, html, text };
+}
+
+// Sent weekly by the daily cron to someone who signed up but never paid.
+export function unpaidDuesReminderEmail(args: { firstName: string; tier: string }): Email {
+  const tierLabel = TIER_LABELS[args.tier] ?? args.tier;
+  const price = TIER_OPTIONS.find((o) => o.value === args.tier)?.priceLabel.replace(" / ", " per ");
+  const dues = price ? `${price} (${tierLabel} membership)` : `for a ${tierLabel} membership`;
+  const payUrl = `${SITE}/membership/payment`;
+  const subject = "Your TSN membership dues are waiting for payment";
+  const bodyHtml = `
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Hi ${escapeHtml(args.firstName)},</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">You started a Texas Society of Nephrology membership, and your dues have not been paid yet. Your dues are <strong>${escapeHtml(dues)}</strong>.</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Please sign in and pay your dues to become a member of TSN.</p>`;
+  const html = layout({
+    heading: "Your membership dues",
+    bodyHtml,
+    button: { label: "Pay membership dues", url: payUrl },
+  });
+  const text = [
+    `Hi ${args.firstName},`,
+    "",
+    `You started a Texas Society of Nephrology membership, and your dues have not been paid yet. Your dues are ${dues}.`,
+    "",
+    "Please sign in and pay your dues to become a member of TSN.",
+    "",
+    `Pay membership dues: ${payUrl}`,
   ].join("\n");
   return { subject, html, text };
 }

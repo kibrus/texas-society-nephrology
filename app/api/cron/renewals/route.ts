@@ -5,6 +5,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { renewalReminderEmail } from "@/lib/email/templates";
 import { archivePending } from "@/lib/archive";
+import { processUnpaidSignups } from "@/lib/unpaid-signups";
 
 // Daily maintenance job (Vercel Cron):
 //   1. Renewal reminders — one email per member per renewal cycle, in the 30 days
@@ -111,7 +112,14 @@ export async function GET(req: Request) {
     releasedSubscriptions += 1;
   }
 
-  // --- 4. Google Drive catch-up ---------------------------------------------
+  // --- 4. Unpaid signups -----------------------------------------------------
+  // Weekly dues reminders, then removal after 30 days (see lib/unpaid-signups).
+  const unpaid = await processUnpaidSignups().catch((e: Error) => {
+    console.error("[unpaid] failed:", e.message);
+    return null;
+  });
+
+  // --- 5. Google Drive catch-up ---------------------------------------------
   // Saves any invoice, receipt or registration that did not reach Drive yet.
   const drive = await archivePending().catch((e: Error) => {
     console.error("[drive] catch-up failed:", e.message);
@@ -121,6 +129,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     ok: true,
     drive,
+    unpaid,
     remindersConsidered: dueSoon?.length ?? 0,
     remindersSent,
     expired: lapsed?.length ?? 0,
