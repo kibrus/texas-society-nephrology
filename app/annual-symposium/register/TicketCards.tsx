@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button, Icon } from "@/components/ui";
 import { journeyStyles as j } from "@/components/symposium/Journey";
-import { CODE_TICKETS, PAID_TICKETS, usd } from "@/lib/symposium";
+import { CODE_TICKETS, HIDDEN_TICKET_CARDS, PAID_TICKETS, usd } from "@/lib/symposium";
 
 // Step 1 of registration: one tall card per ticket, like a pricing page. Each
 // card's button opens the form for that ticket.
@@ -14,9 +14,11 @@ const INCLUDED = [
 const formFor = (ticket: string) => `/annual-symposium/register?ticket=${ticket}`;
 
 export function TicketCards() {
+  const codeCards = CODE_TICKETS.filter((t) => !HIDDEN_TICKET_CARDS.includes(t.id));
+  const count = PAID_TICKETS.length + codeCards.length;
   return (
     <>
-      <ul className={j.plans}>
+      <ul className={j.plans} style={{ "--plan-count": count } as React.CSSProperties}>
         {PAID_TICKETS.map((t) => {
           const saving = t.nonMember - t.member;
           return (
@@ -54,8 +56,11 @@ export function TicketCards() {
           );
         })}
 
-        {CODE_TICKETS.map((t) => (
-          <li key={t.id} className={`${j.plan} ${j.planCode}`}>
+        {codeCards.map((t) => (
+          <li
+            key={t.id}
+            className={`${j.plan} ${j.planCode} ${codeCards.length === 1 ? j.planWide : ""}`}
+          >
             <h2 className={j.planName}>{t.title}</h2>
             <p className={j.planFor}>{t.detail}</p>
             <div className={j.planPrice}>

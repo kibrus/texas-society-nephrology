@@ -122,6 +122,10 @@ export const PAID_TICKETS: {
   },
 ];
 
+// Code tickets left off the ticket cards page. They still work: the code is
+// accepted on the other code card, and the direct link still opens the form.
+export const HIDDEN_TICKET_CARDS: GuestKind[] = ["host_institution"];
+
 export const CODE_TICKETS: { id: GuestKind; title: string; detail: string }[] = [
   {
     id: "sponsor",

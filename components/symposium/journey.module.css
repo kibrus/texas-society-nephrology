@@ -355,7 +355,7 @@
 /* Step 1: ticket cards, laid out like a pricing page */
 .plans {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--plan-count, 5), minmax(0, 1fr));
   gap: 16px;
   align-items: stretch;
 }
@@ -482,6 +482,9 @@
   }
   .planCode {
     grid-column: span 3;
+  }
+  .planWide {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 860px) {
