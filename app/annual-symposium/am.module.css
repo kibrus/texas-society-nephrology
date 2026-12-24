@@ -686,3 +686,53 @@ button.tile:focus-visible {
     right: -20px;
   }
 }
+
+/* Overview hero: the same shape as the resort photo (16:7), so the whole
+   picture shows. It only grows taller when the text needs the room. */
+.hero {
+  display: flex;
+  align-items: flex-end;
+  min-height: 43.75vw; /* 7 / 16 of the width */
+}
+.subhero {
+  display: block;
+  min-height: 0;
+}
+.hero::after {
+  background:
+    linear-gradient(180deg, rgba(6, 22, 44, 0.72) 0%, rgba(6, 22, 44, 0.2) 34%, rgba(6, 22, 44, 0) 55%),
+    linear-gradient(90deg, rgba(6, 22, 44, 0.9) 0%, rgba(6, 22, 44, 0.7) 42%, rgba(6, 22, 44, 0.18) 78%, rgba(6, 22, 44, 0.05) 100%);
+}
+.inner {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding-top: calc(var(--header-h) + 20px);
+  padding-bottom: 44px;
+}
+.hero h1 {
+  max-width: 860px;
+  font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+}
+.hero .facts {
+  margin-top: 16px;
+}
+.hero .lede {
+  margin-top: 14px;
+  font-size: 17px;
+}
+.hero .ctas {
+  margin-top: 24px;
+}
+@media (max-width: 960px) {
+  .hero {
+    min-height: 0;
+  }
+  .hero::after {
+    background: rgba(6, 22, 44, 0.8);
+  }
+  .inner {
+    padding-top: calc(var(--header-h) + 32px);
+    padding-bottom: 48px;
+  }
+}

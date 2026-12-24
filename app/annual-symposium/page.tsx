@@ -61,7 +61,6 @@ export default function AnnualSymposiumPage() {
           fill
           priority
           sizes="100vw"
-          data-parallax
         />
         <Container className={styles.inner}>
           <div className="fade-up">
