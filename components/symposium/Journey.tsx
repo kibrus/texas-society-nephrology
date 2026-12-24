@@ -139,7 +139,7 @@ export function Summary({
       <div className={styles.summaryBody} aria-live="polite">
         <h2 className={styles.summaryTitle}>{annualSymposium.title}</h2>
         <p className={styles.summaryMeta}>
-          <span>
+          <span className={styles.summaryWhen}>
             {annualSymposium.dateLabel}, {annualSymposium.timeLabel}
           </span>
           <span>{VENUE_NAME}</span>

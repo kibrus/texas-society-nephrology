@@ -193,6 +193,12 @@
   font-size: 15px;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.82);
+  container-type: inline-size;
+}
+/* Date and time stay on one line: the text shrinks a little to fit the card. */
+.summaryWhen {
+  white-space: nowrap;
+  font-size: min(15px, 4.35cqi);
 }
 .summaryBlock {
   margin-top: 20px;

@@ -32,18 +32,18 @@ export function TicketCards() {
                 </p>
               </div>
               <ul className={j.planList}>
-                {INCLUDED.map((line) => (
-                  <li key={line}>
-                    <Icon name="check" size={17} />
-                    {line}
-                  </li>
-                ))}
                 <li>
                   <Icon name="check" size={17} />
                   {t.member === 0
                     ? "Free for TSN members. You can join while you register."
                     : `Members save ${usd(saving)}. You can join while you register.`}
                 </li>
+                {INCLUDED.map((line) => (
+                  <li key={line}>
+                    <Icon name="check" size={17} />
+                    {line}
+                  </li>
+                ))}
               </ul>
               <div className={j.planCta}>
                 <Button href={formFor(t.id)} variant="red" arrow>
