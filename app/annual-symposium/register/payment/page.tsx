@@ -45,7 +45,7 @@ export default async function SymposiumPaymentPage({
     <JourneyShell
       title="Pay for your ticket"
       intro="Check your registration, then pay by card."
-      steps={<Steps steps={JOURNEY_STEPS} current={1} />}
+      steps={<Steps steps={JOURNEY_STEPS} current={2} />}
     >
       <ScrollToTop />
       {!intent?.client_secret ? (

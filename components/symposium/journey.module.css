@@ -344,3 +344,173 @@
   background: #0a6b34;
   color: #fff;
 }
+
+/* Step 1: ticket cards, laid out like a pricing page */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 22px 22px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(13, 37, 71, 0.74);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 40px 80px -44px rgba(0, 0, 0, 0.85);
+  transition: transform 0.3s var(--ease, ease), border-color 0.3s, background-color 0.3s;
+}
+.plan:hover,
+.plan:focus-within {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(17, 46, 87, 0.86);
+}
+.planCode {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(8, 28, 56, 0.7);
+}
+.planName {
+  min-height: 2.6em;
+  font-family: var(--font-merriweather), Georgia, serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+  text-wrap: balance;
+}
+.planFor {
+  margin-top: 8px;
+  min-height: 4.6em;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+}
+.planPrice {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.planAmount {
+  display: block;
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.planUnit {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+}
+.planMember {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+.planMember b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #fff;
+}
+.planList {
+  display: grid;
+  gap: 11px;
+  margin: 22px 0 26px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.9);
+}
+.planList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.planList svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #7fe0a8;
+}
+.planCta {
+  margin-top: auto;
+}
+.planCta :global(.btn) {
+  width: 100%;
+  justify-content: center;
+}
+.plansNote {
+  margin-top: 22px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.82);
+}
+.plansNote a {
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 1279px) {
+  .plans {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .plan {
+    grid-column: span 2;
+  }
+  .planCode {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 860px) {
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan,
+  .planCode {
+    grid-column: auto;
+  }
+  .planName,
+  .planFor {
+    min-height: 0;
+  }
+  .plan:hover {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan,
+  .plan:hover,
+  .plan:focus-within {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Step 2: the chosen ticket, at the top of the form */
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: #f3f7fc;
+  border: 1.5px solid var(--navy);
+}

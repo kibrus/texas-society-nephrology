@@ -36,22 +36,6 @@ const RATE_NOTES: Record<MembershipChoice, string> = {
 
 const isCodeTicket = (t: TicketCard | "") => t === "sponsor" || t === "host_institution";
 
-// The card someone clicks to pick a ticket. The radio inside keeps it usable
-// with a keyboard and a screen reader.
-const CARD =
-  "relative flex cursor-pointer flex-col rounded-[16px] border-[1.5px] border-[#cdd6e0] bg-white p-5 text-left transition-[border-color,box-shadow,background-color] hover:border-navy/60 has-[:checked]:border-navy has-[:checked]:bg-[#f3f7fc] has-[:checked]:shadow-[0_0_0_3px_rgba(0,40,85,0.16)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy";
-
-function Tick() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-full border-[1.5px] border-[#b9c4d1] text-transparent transition-colors peer-checked:border-navy peer-checked:bg-navy peer-checked:text-white"
-    >
-      <Icon name="check" size={14} />
-    </span>
-  );
-}
-
 function SectionTitle({ n, children }: { n: number; children: ReactNode }) {
   return (
     <h2 className="flex items-center gap-3 font-serif text-[1.35rem] font-bold leading-snug text-navy">
@@ -78,12 +62,15 @@ function Submit({ label, className = "" }: { label: string; className?: string }
   );
 }
 
-export function RegistrationForm() {
+export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard }) {
   const [state, formAction] = useFormState(register, initialState);
-  const [ticket, setTicket] = useState<TicketCard | "">("");
-  const [role, setRole] = useState<Profession | "">("");
+  // The ticket was chosen on the cards page. It only changes here when a code
+  // belongs to the other code ticket.
+  const [ticket, setTicket] = useState<TicketCard | "">(initialTicket);
+  const [role, setRole] = useState<Profession | "">(
+    initialTicket === "physician" ? "md_do" : "",
+  );
   const [choice, setChoice] = useState<MembershipChoice>("non_member");
-  const [ticketError, setTicketError] = useState<string | null>(null);
   // Registration code (sponsor guests, host institution): free ticket.
   const [code, setCode] = useState("");
   const [guestOf, setGuestOf] = useState<string | null>(null);
@@ -96,22 +83,6 @@ export function RegistrationForm() {
   const guest = codeTicket && guestOf !== null;
   const paid = PAID_TICKETS.find((t) => t.id === ticket);
   const roles = paid ? ROLE_OPTIONS.filter((r) => r.group === paid.id) : ROLE_OPTIONS;
-
-  function pickTicket(next: TicketCard) {
-    setTicket(next);
-    setTicketError(null);
-    const allowed = isCodeTicket(next)
-      ? ROLE_OPTIONS
-      : ROLE_OPTIONS.filter((r) => r.group === next);
-    // Physicians have one role; otherwise keep the role only if it still fits.
-    if (allowed.length === 1) setRole(allowed[0].value);
-    else if (!allowed.some((r) => r.value === role)) setRole("");
-    if (!isCodeTicket(next)) {
-      setCode("");
-      setGuestOf(null);
-      setCodeError(null);
-    }
-  }
 
   async function applyCode() {
     if (checking) return;
@@ -199,11 +170,7 @@ export function RegistrationForm() {
     <form
       action={formAction}
       onSubmit={(e) => {
-        if (!ticket) {
-          e.preventDefault();
-          setTicketError("Choose your ticket to continue.");
-          ticketRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
-        } else if (codeTicket && !guest) {
+        if (codeTicket && !guest) {
           // Check the code first, so nobody is sent on without a valid one.
           e.preventDefault();
           ticketRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -215,74 +182,29 @@ export function RegistrationForm() {
       <div className={`${j.panel} space-y-10`}>
         <fieldset ref={ticketRef}>
           <legend className="contents">
-            <SectionTitle n={++n}>Choose your ticket</SectionTitle>
+            <SectionTitle n={++n}>Your ticket</SectionTitle>
           </legend>
-          <p className="mt-2 text-[15.5px] text-slate">
-            TSN members pay the lower price on each ticket.
-          </p>
-
-          <div className="mt-5 grid gap-3 md:grid-cols-3">
-            {PAID_TICKETS.map((t) => (
-              <label key={t.id} className={CARD}>
-                <input
-                  type="radio"
-                  name="ticket"
-                  value={t.id}
-                  checked={ticket === t.id}
-                  onChange={() => pickTicket(t.id)}
-                  className="peer sr"
-                />
-                <Tick />
-                <span className="pr-8 text-[17px] font-bold leading-snug text-navy">{t.title}</span>
-                <span className="mt-1 text-[14px] leading-snug text-slate">{t.detail}</span>
-                <span className="mt-auto grid grid-cols-2 gap-3 pt-5">
-                  <span>
-                    <span className="block text-[13px] font-semibold text-muted">Non-member</span>
-                    <span className="block text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-ink">
-                      {usd(t.nonMember)}
-                    </span>
-                  </span>
-                  <span>
-                    <span className="block text-[13px] font-semibold text-muted">TSN member</span>
-                    <span className="block text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-navy">
-                      {t.member === 0 ? "Free" : usd(t.member)}
-                    </span>
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {CODE_TICKETS.map((t) => (
-              <label key={t.id} className={`${CARD} !border-dashed has-[:checked]:!border-solid`}>
-                <input
-                  type="radio"
-                  name="ticket"
-                  value={t.id}
-                  checked={ticket === t.id}
-                  onChange={() => pickTicket(t.id)}
-                  className="peer sr"
-                />
-                <Tick />
-                <span className="pr-8 text-[17px] font-bold leading-snug text-navy">{t.title}</span>
-                <span className="mt-1 text-[14px] leading-snug text-slate">{t.detail}</span>
-                <span className="mt-auto flex items-center gap-2 pt-4 text-[14px] font-semibold text-[#0a6b34]">
-                  <Icon name="lock" size={15} />
-                  Free with a registration code
-                </span>
-              </label>
-            ))}
-          </div>
-
-          {ticketError && (
-            <div className="mt-4">
-              <FormError message={ticketError} />
+          <div className={`${j.chosen} mt-5`}>
+            <div className="min-w-0">
+              <p className="text-[18px] font-bold leading-snug text-navy">
+                {(paid ?? codeCard)?.title}
+              </p>
+              <p className="mt-0.5 text-[14.5px] text-slate">
+                {paid
+                  ? `Non-member ${usd(paid.nonMember)}, TSN member ${paid.member === 0 ? "free" : usd(paid.member)}`
+                  : "Free with a registration code"}
+              </p>
             </div>
-          )}
+            <Link
+              href="/annual-symposium/register"
+              className="shrink-0 text-[15px] font-semibold text-navy underline underline-offset-4"
+            >
+              Change ticket
+            </Link>
+          </div>
 
           {codeTicket && (
-            <div className="mt-5 rounded-[14px] border border-line bg-surface-2 p-5">
+            <div className="mt-4 rounded-[14px] border border-line bg-surface-2 p-5">
               <FieldLabel htmlFor="guest_code">Registration code</FieldLabel>
               <div className="flex gap-3">
                 <input

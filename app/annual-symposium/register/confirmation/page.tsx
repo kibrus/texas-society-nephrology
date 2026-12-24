@@ -100,7 +100,7 @@ export default async function ConfirmationPage({
             ? "We will email your confirmation as soon as it goes through."
             : "You were not charged. You can try again to finish your registration."
         }
-        steps={<Steps steps={steps} current={1} />}
+        steps={<Steps steps={steps} current={steps.length - 2} />}
       >
         <ScrollToTop />
         <JourneyGrid>

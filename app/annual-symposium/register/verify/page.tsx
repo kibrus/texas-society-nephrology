@@ -31,7 +31,7 @@ export default async function SymposiumVerifyPage({
     <JourneyShell
       title="Verify your email"
       intro="One quick step to confirm this TSN membership is yours. Then you will finish your registration."
-      steps={<Steps steps={JOURNEY_STEPS} current={0} />}
+      steps={<Steps steps={JOURNEY_STEPS} current={1} />}
     >
       <ScrollToTop />
       <JourneyPanel single>

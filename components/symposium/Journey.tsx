@@ -11,8 +11,8 @@ import styles from "./journey.module.css";
 
 export const VENUE_NAME = annualSymposium.location.split(",")[0];
 
-export const JOURNEY_STEPS = ["Your registration", "Payment", "Confirmation"];
-export const GUEST_STEPS = ["Your registration", "Confirmation"];
+export const JOURNEY_STEPS = ["Ticket", "Your details", "Payment", "Confirmation"];
+export const GUEST_STEPS = ["Ticket", "Your details", "Confirmation"];
 
 export function Steps({ steps, current }: { steps: string[]; current: number }) {
   return (
