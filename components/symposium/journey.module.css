@@ -12,21 +12,22 @@
 .bg {
   position: absolute;
   inset: 0 0 auto 0;
-  height: min(760px, 100%);
+  /* The shape of the resort photo (16:7), so the whole picture shows. */
+  height: min(max(43.75vw, 460px), 100%);
   z-index: -1;
   overflow: hidden;
 }
 .bg img {
   object-fit: cover;
-  object-position: center 38%;
+  object-position: center;
 }
 .bg::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(4, 20, 42, 0.62) 0%, rgba(4, 20, 42, 0.5) 30%, rgba(4, 20, 42, 0.86) 68%, #04142a 100%),
-    linear-gradient(90deg, rgba(4, 20, 42, 0.7) 0%, rgba(4, 20, 42, 0) 70%);
+    linear-gradient(180deg, rgba(4, 20, 42, 0.7) 0%, rgba(4, 20, 42, 0.18) 30%, rgba(4, 20, 42, 0.3) 62%, rgba(4, 20, 42, 0.86) 86%, #04142a 100%),
+    linear-gradient(90deg, rgba(4, 20, 42, 0.88) 0%, rgba(4, 20, 42, 0.62) 40%, rgba(4, 20, 42, 0.1) 78%);
 }
 .head {
   padding-top: calc(var(--header-h) + 44px);

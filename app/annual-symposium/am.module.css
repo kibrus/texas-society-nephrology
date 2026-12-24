@@ -736,3 +736,107 @@ button.tile:focus-visible {
     padding-bottom: 48px;
   }
 }
+
+/* Hero text sits at the top, just under the menu. */
+.hero {
+  align-items: flex-start;
+}
+.inner {
+  padding-top: calc(var(--header-h) + 6px);
+  padding-bottom: 72px;
+}
+.factsStack {
+  flex-direction: column;
+  gap: 8px;
+}
+/* Agenda page: the same photo shape as the overview. */
+.subhero {
+  display: flex;
+  min-height: 43.75vw;
+}
+.subhero::after {
+  background:
+    linear-gradient(180deg, rgba(6, 22, 44, 0.72) 0%, rgba(6, 22, 44, 0.2) 34%, rgba(6, 22, 44, 0) 55%),
+    linear-gradient(90deg, rgba(6, 22, 44, 0.9) 0%, rgba(6, 22, 44, 0.7) 42%, rgba(6, 22, 44, 0.18) 78%, rgba(6, 22, 44, 0.05) 100%);
+}
+.subInner {
+  width: 100%;
+  padding-top: calc(var(--header-h) + 6px);
+}
+@media (max-width: 960px) {
+  .inner {
+    padding-top: calc(var(--header-h) + 24px);
+    padding-bottom: 88px;
+  }
+  .subhero {
+    min-height: 0;
+  }
+  .subhero::after {
+    background: rgba(6, 22, 44, 0.8);
+  }
+}
+
+/* Exhibit or sponsor: a slim bar, like a notice, over the bottom of the hero */
+.sponsorWrap {
+  position: relative;
+  z-index: 3;
+  margin-top: -32px;
+}
+.sponsor {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(100deg, #04162c 0%, #0a2f5c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 50px -28px rgba(4, 22, 44, 0.7);
+}
+.sponsorIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+}
+.sponsorText {
+  flex: 1;
+  min-width: 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.9);
+}
+.sponsorText strong {
+  font-weight: 700;
+  color: #fff;
+}
+.sponsorText a {
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.sponsor :global(.btn) {
+  flex-shrink: 0;
+}
+@media (max-width: 860px) {
+  .sponsorWrap {
+    margin-top: -28px;
+  }
+  .sponsor {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 20px;
+  }
+  .sponsorIcon {
+    display: none;
+  }
+  .sponsorText {
+    flex-basis: 100%;
+  }
+}

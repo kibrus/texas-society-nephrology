@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Button, Container, Icon, PageHeader, Status } from "@/components/ui";
+import { Button, Container, Icon, Status } from "@/components/ui";
+import styles from "../am.module.css";
 import { callForAbstracts } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
 
@@ -14,12 +15,27 @@ export default function AbstractsPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={<Link href="/annual-symposium">Annual Symposium</Link>}
-        title={callForAbstracts.title}
-        intro={callForAbstracts.subtitle}
-        image="/images/site/annual-meeting/hero.webp"
-      />
+      {/* Same resort photo and shape as the symposium overview */}
+      <section className={`${styles.hero} on-dark`} data-hero>
+        <Image
+          src="/images/site/annual-meeting/resort/facade.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+        />
+        <Container className={styles.inner}>
+          <div className="fade-up">
+            <p className={styles.crumb}>
+              <Link href="/annual-symposium" className="hover:text-white hover:underline">
+                Annual Symposium
+              </Link>
+            </p>
+            <h1 className="mt-3">{callForAbstracts.title}</h1>
+            <p className={styles.lede}>{callForAbstracts.subtitle}</p>
+          </div>
+        </Container>
+      </section>
 
       <section className="pad">
         <Container>

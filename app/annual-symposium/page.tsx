@@ -64,12 +64,7 @@ export default function AnnualSymposiumPage() {
         />
         <Container className={styles.inner}>
           <div className="fade-up">
-            <p className={styles.crumb}>
-              <Link href="/events" className="hover:text-white hover:underline">
-                Events
-              </Link>
-            </p>
-            <div className="mt-4">
+            <div>
               {past ? (
                 <Status tone="past" className="!text-white/80">
                   Past event
@@ -81,7 +76,7 @@ export default function AnnualSymposiumPage() {
               )}
             </div>
             <h1 className="mt-3">{annualSymposium.fullTitle}</h1>
-            <div className={styles.facts}>
+            <div className={`${styles.facts} ${styles.factsStack}`}>
               <span>
                 <Icon name="calendar" size={17} className="mt-[3px] shrink-0" />
                 {annualSymposium.dateLabel} · {annualSymposium.timeLabel}
@@ -110,6 +105,28 @@ export default function AnnualSymposiumPage() {
                 See the resort
               </Button>
             </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Exhibit or sponsor: a slim bar over the bottom edge of the hero */}
+      <section className={styles.sponsorWrap} aria-labelledby="sponsor-title">
+        <Container>
+          <div className={`${styles.sponsor} rv`}>
+            <span className={styles.sponsorIcon} aria-hidden="true">
+              <Icon name="briefcase" size={19} />
+            </span>
+            <p className={styles.sponsorText}>
+              <strong id="sponsor-title">Exhibit or sponsor.</strong> To exhibit at or sponsor the
+              symposium, contact us at{" "}
+              <a href="mailto:contact@txsocietyofnephrology.org">
+                contact@txsocietyofnephrology.org
+              </a>
+              .
+            </p>
+            <Button href="mailto:contact@txsocietyofnephrology.org" variant="white" size="sm">
+              <Icon name="mail" size={16} /> Email us
+            </Button>
           </div>
         </Container>
       </section>
@@ -243,35 +260,6 @@ export default function AnnualSymposiumPage() {
                   </Button>
                 </div>
               )}
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* Exhibit or sponsor */}
-      <section>
-        <Container>
-          <div className="card-line rv flex flex-col gap-4 p-6 sm:p-7 md:flex-row md:items-center md:justify-between md:gap-10">
-            <div>
-              <h2 className="font-serif text-[1.35rem] font-bold leading-snug text-navy">
-                Exhibit or sponsor
-              </h2>
-              <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-slate">
-                If you would like to exhibit or sponsor the Texas Society of Nephrology Annual
-                Symposium, please contact us at{" "}
-                <a
-                  href="mailto:contact@txsocietyofnephrology.org"
-                  className="break-words font-semibold text-navy underline underline-offset-4"
-                >
-                  contact@txsocietyofnephrology.org
-                </a>
-                .
-              </p>
-            </div>
-            <div className="shrink-0">
-              <Button href="mailto:contact@txsocietyofnephrology.org" variant="outline">
-                <Icon name="mail" size={17} /> Email us
-              </Button>
             </div>
           </div>
         </Container>
