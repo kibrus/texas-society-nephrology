@@ -294,6 +294,8 @@ type SymposiumDetails = {
   roleLabel: string;
   ticketCents: number;
   duesCents: number;
+  // "Sponsor guest: Acme" when a registration code made the ticket free.
+  guest?: string;
 };
 
 // "Change my email": the code goes to the NEW address.
@@ -369,7 +371,12 @@ export function symposiumTicketEmail(args: SymposiumDetails): Email {
           ["TSN membership dues", formatUsd(args.duesCents)],
           ["Total paid", formatUsd(args.ticketCents + args.duesCents)],
         ]
-      : [["Amount paid", formatUsd(args.ticketCents)]];
+      : args.guest
+        ? [
+            ["Registration", args.guest],
+            ["Ticket", "Complimentary"],
+          ]
+        : [["Amount paid", formatUsd(args.ticketCents)]];
   const rows: [string, string][] = [
     ["Name", `${args.firstName} ${args.lastName}`],
     ["Role", args.roleLabel],
@@ -422,6 +429,7 @@ export function symposiumStaffEmail(
     ["Phone", args.phone || "—"],
     ["Role", args.roleLabel],
     ["Membership", args.membership],
+    ["Registration type", args.guest || "Standard"],
     ["City / state / ZIP", args.place || "—"],
     ["Ticket", formatUsd(args.ticketCents)],
     ...dues,

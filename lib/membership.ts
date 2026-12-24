@@ -6,6 +6,7 @@ export const PROFESSION_OPTIONS = [
   { value: "md_do", label: "Physician (MD/DO)" },
   { value: "app", label: "Advanced practice provider (NP/PA)" },
   { value: "nurse", label: "Nurse" },
+  { value: "pharmacist", label: "Pharmacist (PharmD)" },
   { value: "medical_trainee", label: "Medical trainee" },
   { value: "dietician", label: "Dietician" },
   { value: "social_worker", label: "Social worker" },

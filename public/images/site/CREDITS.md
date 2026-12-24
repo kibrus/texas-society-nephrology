@@ -27,3 +27,4 @@ Photos on Unsplash and Pexels are free for commercial use (Unsplash License / Pe
 | news/hero.webp | https://www.pexels.com/photo/5327916/ | Thirdman | Pexels License |
 | resources/hero.webp | https://www.pexels.com/photo/9574327/ | Tima Miroshnichenko | Pexels License |
 | careers/hero.webp | https://www.pexels.com/photo/4101343/ | Markus Winkler | Pexels License |
+| annual-meeting/resort/*.webp (17 photos) | Supplied by TSN (Kibru), Dec 2026 | Signia by Hilton La Cantera Resort & Spa | TO CONFIRM: Sabine is asking the resort for permission / official photos. Confirm before these go on the live site. |

@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { stripe } from "@/lib/stripe/server";
 import { annualSymposium } from "@/lib/site";
+import { guestLabel } from "@/lib/symposium";
 import { RECEIPT_LOGO_PNG } from "@/lib/receipt-logo";
 import type { Registration } from "@/lib/symposium-registrations";
 
@@ -129,8 +130,16 @@ export async function registrationReceiptPdf(reg: Registration): Promise<Buffer>
     date,
     lines: [
       {
-        description: `TSN ${annualSymposium.title} ticket${reg.membership_choice === "member" ? " (member rate)" : ""}`,
-        detail: annualSymposium.dateLabel,
+        description: `TSN ${annualSymposium.title} ticket${
+          reg.registration_type !== "standard"
+            ? " (complimentary)"
+            : reg.membership_choice === "member"
+              ? " (member rate)"
+              : ""
+        }`,
+        detail: [annualSymposium.dateLabel, guestLabel(reg.registration_type, reg.guest_of)]
+          .filter(Boolean)
+          .join(", "),
         quantity: 1,
         amountCents: reg.ticket_cents,
       },

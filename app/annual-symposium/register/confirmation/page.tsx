@@ -1,9 +1,21 @@
 import { redirect } from "next/navigation";
-import { Button, Container, Icon } from "@/components/ui";
+import { Button, Icon } from "@/components/ui";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import {
+  GUEST_STEPS,
+  JOURNEY_STEPS,
+  JourneyGrid,
+  JourneyPanel,
+  JourneyShell,
+  Steps,
+  Summary,
+  VENUE_NAME,
+  journeyStyles as j,
+} from "@/components/symposium/Journey";
 import { archiveLater } from "@/lib/archive";
 import { stripe } from "@/lib/stripe/server";
 import { annualSymposium } from "@/lib/site";
+import { ROLE_LABELS, guestLabel, usd } from "@/lib/symposium";
 import { completeTicketPayment, getRegistration } from "@/lib/symposium-registrations";
 
 export const metadata = {
@@ -13,6 +25,26 @@ export const metadata = {
 
 // Checks the payment with Stripe per request; never cached.
 export const dynamic = "force-dynamic";
+
+// "8:45 AM – 5:00 PM" on isoDate, as Google Calendar wants it: local times
+// plus the time zone, so it stays right whatever the visitor's own zone is.
+function calendarUrl(): string {
+  const stamp = (t: string) => {
+    const m = t.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (!m) return null;
+    const h = (Number(m[1]) % 12) + (m[3].toUpperCase() === "PM" ? 12 : 0);
+    return `${annualSymposium.isoDate.replace(/-/g, "")}T${String(h).padStart(2, "0")}${m[2]}00`;
+  };
+  const [start, end] = annualSymposium.timeLabel.split("–").map((t) => stamp(t));
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: annualSymposium.fullTitle.replace(" – ", " "),
+    location: annualSymposium.location,
+    ctz: "America/Chicago",
+  });
+  if (start && end) params.set("dates", `${start}/${end}`);
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
 
 export default async function ConfirmationPage({
   searchParams,
@@ -38,53 +70,137 @@ export default async function ConfirmationPage({
   }
 
   const registered = reg.status === "paid" || reg.status === "duplicate";
+  const guest = guestLabel(reg.registration_type, reg.guest_of);
+  const free = reg.ticket_cents === 0;
+  const steps = guest ? GUEST_STEPS : JOURNEY_STEPS;
+
+  const summary = (
+    <Summary
+      ticket={ROLE_LABELS[reg.role] ?? reg.role}
+      note={guest || (reg.membership_choice === "non_member" ? "Non-member rate" : "TSN member rate")}
+      total={usd(reg.ticket_cents)}
+      foot={
+        !registered
+          ? undefined
+          : guest
+            ? "Complimentary registration. No payment required."
+            : free
+              ? "No payment required."
+              : "Payment received."
+      }
+    />
+  );
+
+  if (!registered) {
+    return (
+      <JourneyShell
+        title={processing ? "Your payment is processing" : "Payment not completed"}
+        intro={
+          processing
+            ? "We will email your confirmation as soon as it goes through."
+            : "You were not charged. You can try again to finish your registration."
+        }
+        steps={<Steps steps={steps} current={1} />}
+      >
+        <ScrollToTop />
+        <JourneyGrid>
+          <JourneyPanel>
+            <div role="status" className="flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-navy">
+                <Icon name="clock" size={24} />
+              </span>
+              <p className="text-[17px] leading-relaxed text-ink">
+                {processing
+                  ? "Your bank is still confirming the payment. You can close this page; nothing more is needed from you."
+                  : "Your registration is saved. It is complete once the ticket is paid."}
+              </p>
+            </div>
+            <div className="mt-7">
+              {processing ? (
+                <Button href="/annual-symposium">Back to the symposium</Button>
+              ) : (
+                <Button
+                  href={`/annual-symposium/register/payment?registration=${reg.id}`}
+                  variant="red"
+                  arrow
+                >
+                  Return to payment
+                </Button>
+              )}
+            </div>
+          </JourneyPanel>
+          {summary}
+        </JourneyGrid>
+      </JourneyShell>
+    );
+  }
 
   return (
-    <Container className="py-16 lg:py-24">
+    <JourneyShell
+      title={guest ? "Thank you for your support" : "Thank you for registering"}
+      intro={`We look forward to welcoming you to ${VENUE_NAME}.`}
+      steps={<Steps steps={steps} current={steps.length} />}
+    >
       <ScrollToTop />
-      <div className="card mx-auto max-w-md p-8 text-center sm:p-10">
-        {registered ? (
-          <div role="status">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-navy text-white">
-              <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" className="success-check">
-                <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+      <JourneyGrid>
+        <JourneyPanel>
+          <div role="status" className={j.done}>
+            <span className={j.doneIcon}>
+              <Icon name="check" size={26} />
+            </span>
+            <div>
+              <h2 className="font-serif text-[1.5rem] font-bold leading-snug text-navy">
+                You are registered, {reg.first_name}.
+              </h2>
+              <p className="mt-1 text-[15.5px] text-slate">
+                Confirmation number {reg.id.slice(0, 8).toUpperCase()}
+              </p>
             </div>
-            <h1 className="font-serif text-[clamp(1.6rem,2.4vw,2rem)] font-bold leading-tight text-navy">
-              You are registered for the symposium.
-            </h1>
-            <p className="mt-3 text-[16px] leading-relaxed text-slate">More details will be shared soon.</p>
-            <p className="mt-4 text-[15px] leading-relaxed text-slate">
-              {annualSymposium.dateLabel}. We sent a confirmation to your email.
+          </div>
+
+          <dl className="mt-8 grid gap-5 border-t border-line pt-7 text-[16px] sm:grid-cols-2">
+            <div className="flex items-start gap-3">
+              <Icon name="calendar" size={20} className="mt-[2px] shrink-0 text-navy" />
+              <div>
+                <dt className="text-[14px] font-semibold text-muted">When</dt>
+                <dd className="mt-0.5 font-semibold text-ink">{annualSymposium.dateLabel}</dd>
+                <dd className="text-slate">{annualSymposium.timeLabel} Central</dd>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Icon name="pin" size={20} className="mt-[2px] shrink-0 text-navy" />
+              <div>
+                <dt className="text-[14px] font-semibold text-muted">Where</dt>
+                <dd className="mt-0.5 font-semibold text-ink">{VENUE_NAME}</dd>
+                <dd className="text-slate">
+                  {annualSymposium.location.split(",").slice(1).join(",").trim()}
+                </dd>
+              </div>
+            </div>
+          </dl>
+
+          <div className="mt-7 rounded-[14px] border border-line bg-surface-2 p-5">
+            <p className="flex items-start gap-3 text-[15.5px] leading-relaxed text-ink">
+              <Icon name="mail" size={19} className="mt-[3px] shrink-0 text-navy" />
+              <span>
+                We sent your confirmation{free ? "" : " and receipt"} to{" "}
+                <span className="break-words font-semibold">{reg.email}</span>. More details will be
+                shared soon.
+              </span>
             </p>
           </div>
-        ) : (
-          <div role="status">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface-2 text-navy">
-              <Icon name="clock" size={26} />
-            </div>
-            <h1 className="font-serif text-[clamp(1.6rem,2.4vw,2rem)] font-bold leading-tight text-navy">
-              {processing ? "Your payment is processing" : "Payment not completed"}
-            </h1>
-            <p className="mt-3 text-[16px] leading-relaxed text-slate">
-              {processing
-                ? "We will email your confirmation as soon as it goes through."
-                : "You were not charged. You can try again to finish your registration."}
-            </p>
-          </div>
-        )}
-        <div className="mt-7">
-          {registered || processing ? (
-            <Button href="/annual-symposium" className="w-full">
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button href="/annual-symposium" variant="red" arrow>
               Back to the symposium
             </Button>
-          ) : (
-            <Button href={`/annual-symposium/register/payment?registration=${reg.id}`} arrow className="w-full">
-              Return to payment
+            <Button href={calendarUrl()} variant="outline">
+              <Icon name="calendar" size={17} /> Add to Google Calendar
             </Button>
-          )}
-        </div>
-      </div>
-    </Container>
+          </div>
+        </JourneyPanel>
+        {summary}
+      </JourneyGrid>
+    </JourneyShell>
   );
 }

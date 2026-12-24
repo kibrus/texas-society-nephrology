@@ -15,6 +15,7 @@ export const ROLE_OPTIONS: { value: Profession; label: string; group: Group }[] 
   { value: "md_do", label: "Physician (MD/DO)", group: "physician" },
   { value: "app", label: "Advanced practice provider (NP/PA)", group: "clinician" },
   { value: "nurse", label: "Nurse", group: "clinician" },
+  { value: "pharmacist", label: "Pharmacist (PharmD)", group: "clinician" },
   { value: "dietician", label: "Dietitian", group: "clinician" },
   { value: "social_worker", label: "Social worker", group: "clinician" },
   { value: "medical_trainee", label: "Fellow or resident", group: "trainee" },
@@ -27,8 +28,8 @@ export const ROLE_LABELS: Record<string, string> = Object.fromEntries(
 
 // Ticket price in cents: non-member / TSN member.
 const TICKET_CENTS: Record<Group, { nonMember: number; member: number }> = {
-  physician: { nonMember: 10_000, member: 5_000 },
-  clinician: { nonMember: 5_000, member: 2_500 },
+  physician: { nonMember: 12_500, member: 10_000 },
+  clinician: { nonMember: 7_500, member: 5_000 },
   trainee: { nonMember: 2_500, member: 0 },
 };
 
@@ -38,7 +39,7 @@ export const DUES_CENTS: Record<Tier, number> = { full: 7_500, trainee: 2_500 };
 
 export const PRICE_TABLE = [
   { label: "Physicians (MD/DO)", ...TICKET_CENTS.physician },
-  { label: "APPs, nurses, dietitians and social workers", ...TICKET_CENTS.clinician },
+  { label: "APPs, PharmDs, nurses, dietitians and social workers", ...TICKET_CENTS.clinician },
   { label: "Fellows, residents and students", ...TICKET_CENTS.trainee },
 ];
 
@@ -66,3 +67,59 @@ export function quote(role: Profession, choice: MembershipChoice) {
 export function usd(cents: number): string {
   return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
 }
+
+// Registration codes (sponsors, host institution) make the ticket free.
+export type GuestKind = "sponsor" | "host_institution";
+
+export const REGISTRATION_TYPE_LABELS: Record<string, string> = {
+  standard: "Standard",
+  sponsor: "Sponsor guest",
+  host_institution: "Host institution",
+};
+
+// "Sponsor guest: Acme" / "Host institution: UT/UH San Antonio"; "" for standard.
+export function guestLabel(type: string, guestOf: string | null): string {
+  if (type === "standard" || !guestOf) return "";
+  return `${REGISTRATION_TYPE_LABELS[type] ?? type}: ${guestOf}`;
+}
+
+// The ticket cards on the registration form: three paid tickets and two that
+// need a registration code. `group` ties a paid card to its roles and prices.
+export const HOST_INSTITUTION_NAME = "UT/UH San Antonio";
+
+export type TicketCard = "physician" | "clinician" | "trainee" | "sponsor" | "host_institution";
+
+export const PAID_TICKETS: {
+  id: Group;
+  title: string;
+  detail: string;
+  nonMember: number;
+  member: number;
+}[] = [
+  { id: "physician", title: "Physician", detail: "MD / DO", ...TICKET_CENTS.physician },
+  {
+    id: "clinician",
+    title: "APP and allied professional",
+    detail: "NP/PA, PharmD, nurse, dietitian, social worker",
+    ...TICKET_CENTS.clinician,
+  },
+  {
+    id: "trainee",
+    title: "Fellow, resident or student",
+    detail: "Trainees and students",
+    ...TICKET_CENTS.trainee,
+  },
+];
+
+export const CODE_TICKETS: { id: GuestKind; title: string; detail: string }[] = [
+  {
+    id: "sponsor",
+    title: "Sponsor or exhibitor guest",
+    detail: "Complimentary with the code TSN gave your company",
+  },
+  {
+    id: "host_institution",
+    title: HOST_INSTITUTION_NAME,
+    detail: "Complimentary for the host institution, with its code",
+  },
+];

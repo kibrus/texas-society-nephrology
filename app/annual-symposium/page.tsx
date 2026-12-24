@@ -2,16 +2,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLink, Button, Container, Icon, Status } from "@/components/ui";
 import { Agenda } from "@/components/events/Agenda";
+import { VenueGallery, type VenuePhoto } from "@/components/symposium/VenueGallery";
 import { annualSymposium, callForAbstracts } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
 import styles from "./am.module.css";
 
 export const metadata = { title: "Annual Symposium · TSN" };
 
-// Resort photos for the "Bring your spouse" section. Only add photos of the
-// venue itself that TSN has permission to use (e.g. supplied by the resort);
-// the photo grid appears once there is at least one.
-const PHOTOS: { src: string; alt: string; caption: string; area: "a" | "b" | "c" | "d" | "e"; sizes: string }[] = [];
+// Resort photo album. Only add photos of the venue itself that TSN has
+// permission to use (e.g. supplied by the resort). Captions say only what the
+// photo shows.
+const R = "/images/site/annual-meeting/resort";
+const PHOTOS: VenuePhoto[] = [
+  { src: `${R}/courtyard-dusk.webp`, alt: "The resort courtyard and fountains lit up at dusk", caption: "Courtyard at dusk" },
+  { src: `${R}/facade.webp`, alt: "The front of the resort above its gardens on a clear day", caption: "The resort", wide: true },
+  { src: `${R}/entrance-sunset.webp`, alt: "The resort entrance drive with the hotel on the hill at sunset", caption: "Entrance at sunset" },
+  { src: `${R}/pool-aerial.webp`, alt: "The resort pools seen from above, with hill country beyond", caption: "Pools and hill country" },
+  { src: `${R}/pool-cabana.webp`, alt: "Loungers and a shaded bar beside a pool", caption: "Poolside" },
+  { src: `${R}/lobby.webp`, alt: "A lobby lounge with a fireplace and armchairs", caption: "Lobby lounge" },
+  { src: `${R}/meeting-room.webp`, alt: "A meeting room set with rows of tables facing two screens", caption: "Meeting room" },
+  { src: `${R}/ballroom.webp`, alt: "An empty ballroom with chandeliers", caption: "Ballroom" },
+  { src: `${R}/dining-room.webp`, alt: "A bright room set with round tables for a meal", caption: "Event room" },
+  { src: `${R}/terrace-firepit.webp`, alt: "A covered terrace with a fire pit and a view at dusk", caption: "Terrace with fire pit" },
+  { src: `${R}/patio-fireplace.webp`, alt: "An outdoor patio with a fireplace and a table set for dinner", caption: "Fireplace patio" },
+  { src: `${R}/bar.webp`, alt: "A wood-panelled bar with leather chairs", caption: "Bar" },
+  { src: `${R}/golf.webp`, alt: "A group of golfers on a green among oak trees", caption: "Golf course" },
+  { src: `${R}/guest-room.webp`, alt: "A guest room with a king bed and a balcony", caption: "Guest room" },
+  { src: `${R}/guest-room-twin.webp`, alt: "A guest room with two beds and a dining table", caption: "Guest room" },
+  { src: `${R}/fitness.webp`, alt: "A fitness center with weight machines", caption: "Fitness center" },
+  { src: `${R}/pavilion-dusk.webp`, alt: "A stone and glass pavilion beside a pond at dusk", caption: "Garden pavilion" },
+];
+// Mosaic tiles, largest first: courtyard, poolside, lobby, pools from above, entrance.
+const FEATURED: [number, number, number, number, number] = [0, 4, 5, 3, 2];
 
 export default function AnnualSymposiumPage() {
   const past = isPastDate(annualSymposium.isoDate);
@@ -22,7 +44,7 @@ export default function AnnualSymposiumPage() {
       {/* Photo hero with frosted program panel */}
       <section className={`${styles.hero} on-dark`} data-hero>
         <Image
-          src="/images/site/annual-meeting/hero.webp"
+          src={`${R}/facade.webp`}
           alt=""
           fill
           priority
@@ -131,7 +153,7 @@ export default function AnnualSymposiumPage() {
       {/* Bring your spouse + photo mosaic */}
       <section className={`${styles.stay} on-dark`} aria-labelledby="stay-title">
         <Container>
-          <div className={PHOTOS.length ? undefined : styles.stayRow}>
+          <div>
             <div className={styles.stayHead}>
               <h2 id="stay-title" className="rv">
                 Bring your spouse
@@ -142,17 +164,7 @@ export default function AnnualSymposiumPage() {
               </p>
             </div>
 
-            <div className={PHOTOS.length ? styles.mosaic : undefined}>
-              {PHOTOS.map((p, i) => (
-                <figure
-                  key={p.src}
-                  className={`${styles.tile} ${styles[p.area]} rv`}
-                  style={{ transitionDelay: `${i * 0.06}s` }}
-                >
-                  <Image src={p.src} alt={p.alt} fill sizes={p.sizes} />
-                  <figcaption>{p.caption}</figcaption>
-                </figure>
-              ))}
+            <VenueGallery photos={PHOTOS} featured={FEATURED}>
               <div className={`${styles.welcome} rv`} style={{ transitionDelay: ".15s" }}>
                 <ul>
                   <li>
@@ -170,7 +182,7 @@ export default function AnnualSymposiumPage() {
                   </Button>
                 )}
               </div>
-            </div>
+            </VenueGallery>
           </div>
           <p className={`${styles.venueLine} rv`}>
             <Icon name="pin" size={16} className="mt-[3px] shrink-0" />

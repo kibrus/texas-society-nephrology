@@ -84,6 +84,9 @@ body:not(:has([data-hero])) #main {
 .btn-glass:hover { background: rgba(255, 255, 255, 0.2); }
 .btn-outline { border-color: rgba(0, 40, 85, 0.3); color: var(--navy); background: transparent; }
 .btn-outline:hover { border-color: var(--navy); background: var(--navy); color: #fff; }
+/* TSN red, from the logo. Used for the main action in the symposium registration journey. */
+.btn-red { background: #b3213a; color: #fff; box-shadow: 0 10px 24px -12px rgba(120, 10, 30, 0.7); }
+.btn-red:hover { background: #97182e; }
 /* Shine sweeping across on hover */
 .btn::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;

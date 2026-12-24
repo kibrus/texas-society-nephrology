@@ -7,7 +7,12 @@ import { STRIPE_LIVEMODE } from "@/lib/stripe/server";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { symposiumStaffEmail, symposiumTicketEmail } from "@/lib/email/templates";
 import { registrationReceiptPdf } from "@/lib/receipts";
-import { ROLE_LABELS, SYMPOSIUM_EVENT_SLUG } from "@/lib/symposium";
+import {
+  REGISTRATION_TYPE_LABELS,
+  ROLE_LABELS,
+  SYMPOSIUM_EVENT_SLUG,
+  guestLabel,
+} from "@/lib/symposium";
 
 type Table = Database["public"]["Tables"]["symposium_registrations"];
 export type Registration = Table["Row"];
@@ -162,6 +167,8 @@ async function sendEmails(reg: Registration): Promise<void> {
     roleLabel: ROLE_LABELS[reg.role] ?? reg.role,
     ticketCents: reg.ticket_cents,
     duesCents: reg.dues_cents,
+    // "Sponsor guest: Acme" for registration-code guests, "" for everyone else.
+    guest: guestLabel(reg.registration_type, reg.guest_of),
   };
 
   if (reg.status === "paid") {
@@ -204,7 +211,7 @@ async function sendEmails(reg: Registration): Promise<void> {
       email: reg.email,
       phone: reg.phone,
       place: [reg.city, reg.state, reg.zip].filter(Boolean).join(", "),
-      membership: CHOICE_LABELS[reg.membership_choice] ?? reg.membership_choice,
+      membership: membershipLabel(reg),
       duplicate: reg.status === "duplicate",
       test: !reg.livemode,
       total: list.length,
@@ -237,6 +244,12 @@ const CHOICE_LABELS: Record<string, string> = {
   join: "Joined TSN with registration",
 };
 
+// Code guests are not asked about membership.
+function membershipLabel(r: Registration): string {
+  if (r.registration_type !== "standard") return "Not asked (registration code)";
+  return CHOICE_LABELS[r.membership_choice] ?? r.membership_choice;
+}
+
 function csvCell(value: string | null): string {
   let v = value ?? "";
   // Stop spreadsheet apps from running a typed-in value as a formula.
@@ -253,6 +266,9 @@ function toCsv(rows: Registration[]): string {
     "Phone",
     "Role",
     "Membership",
+    "Registration type",
+    "Sponsor / institution",
+    "Code used",
     "City",
     "State",
     "ZIP",
@@ -267,7 +283,10 @@ function toCsv(rows: Registration[]): string {
     r.email,
     r.phone.replace(/^\+/, ""), // a leading + would be read as a formula
     ROLE_LABELS[r.role] ?? r.role,
-    CHOICE_LABELS[r.membership_choice] ?? r.membership_choice,
+    membershipLabel(r),
+    REGISTRATION_TYPE_LABELS[r.registration_type] ?? r.registration_type,
+    r.guest_of,
+    r.guest_code,
     r.city,
     r.state,
     r.zip,

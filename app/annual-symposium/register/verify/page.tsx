@@ -1,7 +1,12 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { AuthShell, authLink } from "@/components/auth/AuthShell";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import {
+  JOURNEY_STEPS,
+  JourneyPanel,
+  JourneyShell,
+  Steps,
+} from "@/components/symposium/Journey";
 import { getMemberCheck } from "@/lib/symposium-verify";
 import { CodeForm } from "./CodeForm";
 
@@ -23,21 +28,24 @@ export default async function SymposiumVerifyPage({
   if (!request) redirect("/annual-symposium/register");
 
   return (
-    <AuthShell
-      eyebrow="Annual Symposium · Member registration"
+    <JourneyShell
       title="Verify your email"
-      subtitle="One quick step to confirm this TSN membership is yours. Then you will finish your registration."
-      footer={
-        <p className="text-center text-[15px] text-slate">
+      intro="One quick step to confirm this TSN membership is yours. Then you will finish your registration."
+      steps={<Steps steps={JOURNEY_STEPS} current={0} />}
+    >
+      <ScrollToTop />
+      <JourneyPanel single>
+        <CodeForm request={request.id} email={request.email} />
+        <p className="mt-6 border-t border-line pt-5 text-[15px] text-slate">
           Wrong email?{" "}
-          <Link href="/annual-symposium/register" className={authLink}>
+          <Link
+            href="/annual-symposium/register"
+            className="font-semibold text-navy underline underline-offset-4"
+          >
             Start over
           </Link>
         </p>
-      }
-    >
-      <ScrollToTop />
-      <CodeForm request={request.id} email={request.email} />
-    </AuthShell>
+      </JourneyPanel>
+    </JourneyShell>
   );
 }

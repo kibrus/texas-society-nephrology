@@ -294,6 +294,36 @@ export type Database = {
         }
         Relationships: []
       }
+      symposium_guest_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          event_slug: string
+          kind: string
+          livemode: boolean
+          name: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          event_slug: string
+          kind: string
+          livemode: boolean
+          name: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          event_slug?: string
+          kind?: string
+          livemode?: boolean
+          name?: string
+        }
+        Relationships: []
+      }
       symposium_registrations: {
         Row: {
           city: string | null
@@ -302,6 +332,8 @@ export type Database = {
           email: string
           event_slug: string
           first_name: string
+          guest_code: string | null
+          guest_of: string | null
           id: string
           last_name: string
           livemode: boolean
@@ -309,6 +341,7 @@ export type Database = {
           paid_at: string | null
           drive_saved_at: string | null
           phone: string
+          registration_type: string
           role: string
           state: string | null
           status: string
@@ -326,6 +359,8 @@ export type Database = {
           email: string
           event_slug: string
           first_name: string
+          guest_code?: string | null
+          guest_of?: string | null
           id?: string
           last_name: string
           livemode: boolean
@@ -333,6 +368,7 @@ export type Database = {
           paid_at?: string | null
           drive_saved_at?: string | null
           phone: string
+          registration_type?: string
           role: string
           state?: string | null
           status?: string
@@ -350,6 +386,8 @@ export type Database = {
           email?: string
           event_slug?: string
           first_name?: string
+          guest_code?: string | null
+          guest_of?: string | null
           id?: string
           last_name?: string
           livemode?: boolean
@@ -357,6 +395,7 @@ export type Database = {
           paid_at?: string | null
           drive_saved_at?: string | null
           phone?: string
+          registration_type?: string
           role?: string
           state?: string | null
           status?: string

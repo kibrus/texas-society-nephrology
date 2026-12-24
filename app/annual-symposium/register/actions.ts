@@ -7,9 +7,12 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSignup } from "@/lib/signup";
 import { PROFESSION_VALUES, type Profession } from "@/lib/membership";
-import { MEMBERSHIP_CHOICES, quote, tierForRole } from "@/lib/symposium";
+import { MEMBERSHIP_CHOICES, guestLabel, quote, tierForRole, type GuestKind } from "@/lib/symposium";
+import { findGuestCode } from "@/lib/symposium-guest-codes";
+import { archiveLater } from "@/lib/archive";
 import {
   activeMemberId,
+  completeRegistration,
   createRegistration,
   hasPaidRegistration,
   isActiveMember,
@@ -30,6 +33,8 @@ export type RegisterState = {
   // Tells the form to select "I'm already a TSN member".
   switchToMember?: boolean;
   showPasswordReset?: boolean;
+  // Shown under the registration code box.
+  codeError?: string;
   // Changes on every response so the form reacts to a repeated error.
   at?: number;
 };
@@ -59,6 +64,7 @@ const Schema = z.object({
   state: optional(50).refine((v) => v === null || STATE_VALUES.includes(v), "Choose a state from the list."),
   zip: optional(20),
   membership_choice: z.enum(MEMBERSHIP_CHOICES),
+  guest_code: optional(40),
 });
 
 const JoinSchema = z
@@ -72,6 +78,27 @@ const JoinSchema = z
   .refine((v) => v.password === v.confirm_password, "The passwords do not match.");
 
 const fail = (state: RegisterState): RegisterState => ({ ...state, at: Date.now() });
+
+const BAD_CODE = "That registration code is not valid. Check it and try again.";
+
+// The "Apply" button next to the code box. Only a preview: the code is checked
+// again when the form is submitted.
+export async function checkGuestCode(
+  code: string,
+): Promise<{ guestOf: string; kind: GuestKind } | { error: string }> {
+  if (!rateLimit(`guestcode:${clientIp(headers())}`, 10, 15 * 60_000).ok) {
+    return { error: "Too many attempts. Please try again in a few minutes." };
+  }
+  try {
+    const guest = await findGuestCode(String(code ?? ""));
+    return guest
+      ? { guestOf: guestLabel(guest.kind, guest.name), kind: guest.kind }
+      : { error: BAD_CODE };
+  } catch (e) {
+    console.error("[symposium] code check failed:", (e as Error).message);
+    return { error: "Something went wrong. Please try again." };
+  }
+}
 
 export async function register(
   _prev: RegisterState,
@@ -89,7 +116,7 @@ export async function register(
   if (!parsed.success) {
     return fail({ error: parsed.error.issues[0]?.message ?? "Please check your details." });
   }
-  const { role, membership_choice: choice, ...person } = parsed.data;
+  const { role, membership_choice: choice, guest_code: guestCode, ...person } = parsed.data;
   // The only place an amount is decided. Nothing price-related is read from the form.
   const price = quote(role, choice);
   const row: NewRegistration = {
@@ -106,7 +133,27 @@ export async function register(
       return fail({ error: "This email is already registered for the symposium." });
     }
 
-    if (choice === "join") {
+    const guest = guestCode ? await findGuestCode(guestCode) : null;
+    if (guestCode && !guest) return fail({ codeError: BAD_CODE });
+
+    if (guest) {
+      // Sponsor guests and host-institution staff: free ticket, no payment and
+      // no membership question. Recorded with the code so staff can tell them
+      // from paid registrations.
+      const reg = await createRegistration({
+        ...person,
+        role,
+        membership_choice: "non_member",
+        ticket_cents: 0,
+        dues_cents: 0,
+        registration_type: guest.kind,
+        guest_of: guest.name,
+        guest_code: guest.code,
+      });
+      await completeRegistration(reg.id);
+      archiveLater({ registrationId: reg.id });
+      next = `/annual-symposium/register/confirmation?registration=${reg.id}`;
+    } else if (choice === "join") {
       const result = await join(row, role, ip, formData);
       if (typeof result !== "string") return fail(result);
       next = result;

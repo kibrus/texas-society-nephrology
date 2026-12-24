@@ -35,6 +35,7 @@ const paths: Record<string, ReactNode> = {
   menu: <path d="M3 6h18M3 12h18M3 18h18" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   star: <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" />,
+  image: <path d="M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2zM3 16l5-5 4 4 3-3 6 6M15.5 9.5a1 1 0 100-2 1 1 0 000 2z" />,
   shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
 };
 
@@ -169,7 +170,7 @@ export function SectionHead({
 
 /* ---------- Actions ---------- */
 
-type ButtonVariant = "navy" | "white" | "glass" | "outline";
+type ButtonVariant = "navy" | "white" | "glass" | "outline" | "red";
 
 // Pill button. Renders a Next <Link> for internal hrefs, <a> for external /
 // mailto / file links, or a <button> when no href is given.
