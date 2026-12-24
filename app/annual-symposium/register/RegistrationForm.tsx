@@ -10,6 +10,8 @@ import type { Profession } from "@/lib/membership";
 import {
   CODE_TICKETS,
   PAID_TICKETS,
+  OTHER_ROLE,
+  OTHER_ROLE_LABEL,
   ROLE_LABELS,
   ROLE_OPTIONS,
   quote,
@@ -67,7 +69,7 @@ export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard 
   // The ticket was chosen on the cards page. It only changes here when a code
   // belongs to the other code ticket.
   const [ticket, setTicket] = useState<TicketCard | "">(initialTicket);
-  const [role, setRole] = useState<Profession | "">(
+  const [role, setRole] = useState<Profession | typeof OTHER_ROLE | "">(
     initialTicket === "physician" ? "md_do" : "",
   );
   const [choice, setChoice] = useState<MembershipChoice>("non_member");
@@ -118,8 +120,9 @@ export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard 
   }, [state]);
 
   // Prices come from the same table the server charges from.
-  const price = paid ? quote(role || roles[0].value, choice) : null;
-  const joinQuote = paid ? quote(role || roles[0].value, "join") : null;
+  const paidRole = role === OTHER_ROLE ? "" : role;
+  const price = paid ? quote(paidRole || roles[0].value, choice) : null;
+  const joinQuote = paid ? quote(paidRole || roles[0].value, "join") : null;
   const joinFree = joinQuote?.ticketCents === 0;
   const joinSaving = joinQuote ? usd(joinQuote.regularCents - joinQuote.ticketCents) : null;
   const joinLabel = joinFree
@@ -268,7 +271,7 @@ export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard 
                   name="role"
                   required
                   value={role}
-                  onChange={(e) => setRole(e.target.value as Profession)}
+                  onChange={(e) => setRole(e.target.value as Profession | typeof OTHER_ROLE)}
                   className={authField}
                 >
                   <option value="" disabled>
@@ -279,7 +282,23 @@ export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard 
                       {r.label}
                     </option>
                   ))}
+                  {codeTicket && <option value={OTHER_ROLE}>{OTHER_ROLE_LABEL}</option>}
                 </select>
+                {codeTicket && role === OTHER_ROLE && (
+                  <div className="mt-4">
+                    <FieldLabel htmlFor="role_other">Enter your role</FieldLabel>
+                    <input
+                      id="role_other"
+                      name="role_other"
+                      type="text"
+                      required
+                      maxLength={80}
+                      autoComplete="organization-title"
+                      autoFocus
+                      className={authField}
+                    />
+                  </div>
+                )}
               </div>
             ))}
         </fieldset>

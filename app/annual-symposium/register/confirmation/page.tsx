@@ -15,7 +15,7 @@ import {
 import { archiveLater } from "@/lib/archive";
 import { stripe } from "@/lib/stripe/server";
 import { annualSymposium } from "@/lib/site";
-import { ROLE_LABELS, guestLabel, usd } from "@/lib/symposium";
+import { guestLabel, roleLabel, usd } from "@/lib/symposium";
 import { completeTicketPayment, getRegistration } from "@/lib/symposium-registrations";
 
 export const metadata = {
@@ -76,7 +76,7 @@ export default async function ConfirmationPage({
 
   const summary = (
     <Summary
-      ticket={ROLE_LABELS[reg.role] ?? reg.role}
+      ticket={roleLabel(reg)}
       note={guest || (reg.membership_choice === "non_member" ? "Non-member rate" : "TSN member rate")}
       total={usd(reg.ticket_cents)}
       foot={

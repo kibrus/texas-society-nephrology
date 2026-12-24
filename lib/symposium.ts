@@ -22,9 +22,20 @@ export const ROLE_OPTIONS: { value: Profession; label: string; group: Group }[] 
   { value: "student", label: "Student", group: "trainee" },
 ];
 
-export const ROLE_LABELS: Record<string, string> = Object.fromEntries(
-  ROLE_OPTIONS.map((r) => [r.value, r.label]),
-);
+// Code guests (sponsor guests, host institution) can also pick "Not listed"
+// and type their own role. It has no price, so paid tickets never offer it.
+export const OTHER_ROLE = "other";
+export const OTHER_ROLE_LABEL = "Not listed";
+
+export const ROLE_LABELS: Record<string, string> = {
+  ...Object.fromEntries(ROLE_OPTIONS.map((r) => [r.value, r.label])),
+  [OTHER_ROLE]: OTHER_ROLE_LABEL,
+};
+
+// The role to show for a registration: what the guest typed, or the list label.
+export function roleLabel(r: { role: string; role_other?: string | null }): string {
+  return (r.role === OTHER_ROLE && r.role_other?.trim()) || ROLE_LABELS[r.role] || r.role;
+}
 
 // Ticket price in cents: non-member / TSN member.
 const TICKET_CENTS: Record<Group, { nonMember: number; member: number }> = {

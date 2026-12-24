@@ -7,7 +7,14 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSignup } from "@/lib/signup";
 import { PROFESSION_VALUES, type Profession } from "@/lib/membership";
-import { MEMBERSHIP_CHOICES, guestLabel, quote, tierForRole, type GuestKind } from "@/lib/symposium";
+import {
+  MEMBERSHIP_CHOICES,
+  OTHER_ROLE,
+  guestLabel,
+  quote,
+  tierForRole,
+  type GuestKind,
+} from "@/lib/symposium";
 import { findGuestCode } from "@/lib/symposium-guest-codes";
 import { archiveLater } from "@/lib/archive";
 import {
@@ -48,20 +55,33 @@ const optional = (max: number) =>
     .transform((v) => v || null);
 
 const Schema = z.object({
-  role: z.enum(PROFESSION_VALUES, {
+  role: z.enum([...PROFESSION_VALUES, OTHER_ROLE], {
     errorMap: () => ({ message: "Choose your role." }),
   }),
+  // Typed by code guests who pick "Not listed".
+  role_other: optional(80),
   first_name: z.string().trim().min(1, "First name is required.").max(100),
   last_name: z.string().trim().min(1, "Last name is required.").max(100),
-  email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(254),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Enter a valid email address.")
+    .max(254),
   // Optional. Saved as "" when left blank (the column does not allow null).
   phone: z
     .string()
     .trim()
     .max(40)
-    .refine((v) => v === "" || v.replace(/\D/g, "").length >= 10, "Enter a valid phone number."),
+    .refine(
+      (v) => v === "" || v.replace(/\D/g, "").length >= 10,
+      "Enter a valid phone number.",
+    ),
   city: optional(100),
-  state: optional(50).refine((v) => v === null || STATE_VALUES.includes(v), "Choose a state from the list."),
+  state: optional(50).refine(
+    (v) => v === null || STATE_VALUES.includes(v),
+    "Choose a state from the list.",
+  ),
   zip: optional(20),
   membership_choice: z.enum(MEMBERSHIP_CHOICES),
   guest_code: optional(40),
@@ -72,12 +92,20 @@ const JoinSchema = z
     password: z.string().min(8, "Password must be at least 8 characters."),
     confirm_password: z.string(),
     consent: z.literal("on", {
-      errorMap: () => ({ message: "Please accept the membership terms to continue." }),
+      errorMap: () => ({
+        message: "Please accept the membership terms to continue.",
+      }),
     }),
   })
-  .refine((v) => v.password === v.confirm_password, "The passwords do not match.");
+  .refine(
+    (v) => v.password === v.confirm_password,
+    "The passwords do not match.",
+  );
 
-const fail = (state: RegisterState): RegisterState => ({ ...state, at: Date.now() });
+const fail = (state: RegisterState): RegisterState => ({
+  ...state,
+  at: Date.now(),
+});
 
 const BAD_CODE = "That registration code is not valid. Check it and try again.";
 
@@ -109,28 +137,33 @@ export async function register(
   }
   const ip = clientIp(headers());
   if (!rateLimit(`symposium:${ip}`, 15, 15 * 60_000).ok) {
-    return fail({ error: "Too many attempts. Please try again in a few minutes." });
+    return fail({
+      error: "Too many attempts. Please try again in a few minutes.",
+    });
   }
 
   const parsed = Schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return fail({ error: parsed.error.issues[0]?.message ?? "Please check your details." });
+    return fail({
+      error: parsed.error.issues[0]?.message ?? "Please check your details.",
+    });
   }
-  const { role, membership_choice: choice, guest_code: guestCode, ...person } = parsed.data;
-  // The only place an amount is decided. Nothing price-related is read from the form.
-  const price = quote(role, choice);
-  const row: NewRegistration = {
-    ...person,
+  const {
     role,
+    role_other: typedRole,
     membership_choice: choice,
-    ticket_cents: price.ticketCents,
-    dues_cents: price.duesCents,
-  };
+    guest_code: guestCode,
+    ...person
+  } = parsed.data;
+  if (role === OTHER_ROLE && !typedRole)
+    return fail({ error: "Enter your role." });
 
   let next: string;
   try {
     if (await hasPaidRegistration(person.email)) {
-      return fail({ error: "This email is already registered for the symposium." });
+      return fail({
+        error: "This email is already registered for the symposium.",
+      });
     }
 
     const guest = guestCode ? await findGuestCode(guestCode) : null;
@@ -143,6 +176,7 @@ export async function register(
       const reg = await createRegistration({
         ...person,
         role,
+        role_other: role === OTHER_ROLE ? typedRole : null,
         membership_choice: "non_member",
         ticket_cents: 0,
         dues_cents: 0,
@@ -153,31 +187,45 @@ export async function register(
       await completeRegistration(reg.id);
       archiveLater({ registrationId: reg.id });
       next = `/annual-symposium/register/confirmation?registration=${reg.id}`;
-    } else if (choice === "join") {
-      const result = await join(row, role, ip, formData);
-      if (typeof result !== "string") return fail(result);
-      next = result;
-    } else if (choice === "member") {
-      const memberId = await activeMemberId(person.email);
-      if (!memberId) {
-        return fail({
-          membershipError:
-            "This email is not a TSN member. If you want to be a member, click “Join TSN and get the member rate.”",
-        });
-      }
-      // The member price needs proof that this is their email. Signed in as
-      // that member: go straight on. Anyone else: a code is emailed to it.
-      const { user } = await getSessionContext();
-      if (user?.id === memberId) {
-        next = await registerMember(row, memberId);
-      } else {
-        const check = await startMemberCheck(row);
-        if ("error" in check) return fail({ error: check.error });
-        next = `/annual-symposium/register/verify?request=${check.id}`;
-      }
+    } else if (role === OTHER_ROLE) {
+      // "Not listed" has no price: it exists for code guests only.
+      return fail({ error: "Choose your role." });
     } else {
-      const reg = await createRegistration(row);
-      next = `/annual-symposium/register/payment?registration=${reg.id}`;
+      // The only place an amount is decided. Nothing price-related is read from the form.
+      const price = quote(role, choice);
+      const row: NewRegistration = {
+        ...person,
+        role,
+        membership_choice: choice,
+        ticket_cents: price.ticketCents,
+        dues_cents: price.duesCents,
+      };
+      if (choice === "join") {
+        const result = await join(row, role, ip, formData);
+        if (typeof result !== "string") return fail(result);
+        next = result;
+      } else if (choice === "member") {
+        const memberId = await activeMemberId(person.email);
+        if (!memberId) {
+          return fail({
+            membershipError:
+              "This email is not a TSN member. If you want to be a member, click “Join TSN and get the member rate.”",
+          });
+        }
+        // The member price needs proof that this is their email. Signed in as
+        // that member: go straight on. Anyone else: a code is emailed to it.
+        const { user } = await getSessionContext();
+        if (user?.id === memberId) {
+          next = await registerMember(row, memberId);
+        } else {
+          const check = await startMemberCheck(row);
+          if ("error" in check) return fail({ error: check.error });
+          next = `/annual-symposium/register/verify?request=${check.id}`;
+        }
+      } else {
+        const reg = await createRegistration(row);
+        next = `/annual-symposium/register/payment?registration=${reg.id}`;
+      }
     }
   } catch (e) {
     console.error("[symposium] register failed:", (e as Error).message);
@@ -203,7 +251,9 @@ async function join(
 
   const parsed = JoinSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Please check your details." };
+    return {
+      error: parsed.error.issues[0]?.message ?? "Please check your details.",
+    };
   }
   // Same limit as /join: account creation and password attempts per IP.
   if (!rateLimit(`signup:${ip}`, 5, 15 * 60_000).ok) {
@@ -247,11 +297,16 @@ async function join(
     .maybeSingle();
   if (readError) throw new Error(readError.message);
   if (!own || forThisSite(own as Profile).membership_status === "active") {
-    return { error: "We could not open your TSN account. Please contact us for help." };
+    return {
+      error: "We could not open your TSN account. Please contact us for help.",
+    };
   }
   // The test site never changes a real membership account.
   if (own.livemode && !STRIPE_LIVEMODE) {
-    return { error: "This account has a real TSN membership, so it cannot be used on the test site." };
+    return {
+      error:
+        "This account has a real TSN membership, so it cannot be used on the test site.",
+    };
   }
   const { error } = await admin
     .from("profiles")

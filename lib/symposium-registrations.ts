@@ -9,7 +9,7 @@ import { symposiumStaffEmail, symposiumTicketEmail } from "@/lib/email/templates
 import { registrationReceiptPdf } from "@/lib/receipts";
 import {
   REGISTRATION_TYPE_LABELS,
-  ROLE_LABELS,
+  roleLabel,
   SYMPOSIUM_EVENT_SLUG,
   guestLabel,
 } from "@/lib/symposium";
@@ -164,7 +164,7 @@ async function sendEmails(reg: Registration): Promise<void> {
   const details = {
     firstName: reg.first_name,
     lastName: reg.last_name,
-    roleLabel: ROLE_LABELS[reg.role] ?? reg.role,
+    roleLabel: roleLabel(reg),
     ticketCents: reg.ticket_cents,
     duesCents: reg.dues_cents,
     // "Sponsor guest: Acme" for registration-code guests, "" for everyone else.
@@ -282,7 +282,7 @@ function toCsv(rows: Registration[]): string {
     r.last_name,
     r.email,
     r.phone.replace(/^\+/, ""), // a leading + would be read as a formula
-    ROLE_LABELS[r.role] ?? r.role,
+    roleLabel(r),
     membershipLabel(r),
     REGISTRATION_TYPE_LABELS[r.registration_type] ?? r.registration_type,
     r.guest_of,

@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLink, Button, Container, Icon, Status } from "@/components/ui";
-import { Agenda } from "@/components/events/Agenda";
+import { agendaParts } from "@/components/events/Agenda";
+import { VENUE_NAME } from "@/components/symposium/Journey";
 import { VenueGallery, type VenuePhoto } from "@/components/symposium/VenueGallery";
 import { annualSymposium, callForAbstracts } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
@@ -35,9 +36,20 @@ const PHOTOS: VenuePhoto[] = [
 // Mosaic tiles, largest first: courtyard, poolside, lobby, pools from above, entrance.
 const FEATURED: [number, number, number, number, number] = [0, 4, 5, 3, 2];
 
+// "Signia by Hilton ..., 16641 La Cantera Parkway, ..." → the street address.
+const ADDRESS = annualSymposium.location.replace(`${VENUE_NAME}, `, "");
+const MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(annualSymposium.location)}`;
+
+// "Title: detail – Speaker · Speaker" → "Title: detail".
+function sessionTitle(session: string) {
+  const i = session.lastIndexOf(" – ");
+  return i === -1 ? session : session.slice(0, i);
+}
+
 export default function AnnualSymposiumPage() {
   const past = isPastDate(annualSymposium.isoDate);
   const hasSchedule = annualSymposium.schedule.length > 0;
+  const parts = agendaParts(annualSymposium.schedule);
 
   return (
     <>
@@ -91,20 +103,154 @@ export default function AnnualSymposiumPage() {
                 </Button>
               )}
               {hasSchedule && (
-                <Button href="#agenda" variant="glass">
+                <Button href="/annual-symposium/agenda" variant="glass">
                   See the agenda
                 </Button>
               )}
-              <Button href="/annual-symposium/abstracts" variant="glass">
-                Call for abstracts
+              <Button href="#venue" variant="glass">
+                See the resort
               </Button>
             </div>
           </div>
         </Container>
       </section>
 
+      {/* The day at a glance */}
+      {hasSchedule && (
+        <section className="pad" id="agenda" aria-labelledby="day-title">
+          <Container>
+            <div className={styles.dayHead}>
+              <div>
+                <h2 id="day-title" className="h-display rv">
+                  The day at a glance
+                </h2>
+                <p className={`${styles.dayMeta} rv`}>
+                  {annualSymposium.dateLabel}, {annualSymposium.timeLabel}. Conference chairman:{" "}
+                  {annualSymposium.chair}. Focused agenda: {annualSymposium.focus.join(", ")}.
+                </p>
+              </div>
+              <div className="rv shrink-0">
+                <Button href="/annual-symposium/agenda" variant="navy" arrow>
+                  See the full agenda
+                </Button>
+              </div>
+            </div>
+
+            <ol className={styles.day}>
+              {parts.map((part, i) => (
+                <li key={part.id} className="rv" style={{ transitionDelay: `${i * 0.08}s` }}>
+                  <p className={styles.dayTime}>{part.range}</p>
+                  <h3>{part.track}</h3>
+                  <ul>
+                    {part.slots
+                      .filter((slot) => !slot.isBreak)
+                      .map((slot) => (
+                        <li key={slot.time}>
+                          <Link href={`/annual-symposium/agenda#${part.id}`}>
+                            {sessionTitle(slot.session)}
+                          </Link>
+                        </li>
+                      ))}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+          </Container>
+        </section>
+      )}
+
+      {/* The place + photo album */}
+      <section className={`${styles.stay} on-dark`} id="venue" aria-labelledby="venue-title">
+        <Container>
+          <div className={styles.stayHead}>
+            <p className={`${styles.stayKicker} rv`}>The place</p>
+            <h2 id="venue-title" className="rv">
+              {VENUE_NAME}
+            </h2>
+            <p className="rv">
+              The symposium is held at the resort in San Antonio. Open any photo to browse the
+              album.
+            </p>
+          </div>
+
+          <VenueGallery photos={PHOTOS} featured={FEATURED}>
+            <div className={`${styles.welcome} rv`} style={{ transitionDelay: ".15s" }}>
+              <ul>
+                <li>
+                  <Icon name="pin" size={18} className="mt-[3px] shrink-0" />
+                  <span>{ADDRESS}</span>
+                </li>
+                <li>
+                  <Icon name="calendar" size={18} className="mt-[3px] shrink-0" />
+                  <span>
+                    {annualSymposium.dateLabel}
+                    <br />
+                    {annualSymposium.timeLabel}
+                  </span>
+                </li>
+              </ul>
+              <Button href={MAP_URL} variant="white" external>
+                Get directions
+              </Button>
+            </div>
+          </VenueGallery>
+        </Container>
+      </section>
+
+      {/* Bring your spouse or partner */}
+      <section className="pad" aria-labelledby="stay-title">
+        <Container>
+          <div className={styles.guest}>
+            <div className={`${styles.guestPhotos} rv`}>
+              <div className={styles.guestMain}>
+                <Image
+                  src={`${R}/patio-fireplace.webp`}
+                  alt="An outdoor patio with a fireplace and a table set for dinner"
+                  fill
+                  sizes="(max-width: 960px) 100vw, 46vw"
+                />
+              </div>
+              <div className={styles.guestInset}>
+                <Image
+                  src={`${R}/pool-cabana.webp`}
+                  alt="Loungers and a shaded bar beside a pool"
+                  fill
+                  sizes="(max-width: 960px) 45vw, 20vw"
+                />
+              </div>
+            </div>
+            <div>
+              <h2 id="stay-title" className="h-display rv">
+                Bring your spouse or partner
+              </h2>
+              <p className="rv mt-5 text-[18px] leading-relaxed text-slate">
+                Make a weekend of it. Spouses and partners are welcome to join us for the breakfast
+                and the cocktail hour, and to enjoy the resort while you attend the sessions.
+              </p>
+              <ul className={`${styles.guestList} rv`}>
+                <li>
+                  <Icon name="check" size={18} className="mt-[3px] shrink-0" />
+                  Welcome at the breakfast
+                </li>
+                <li>
+                  <Icon name="check" size={18} className="mt-[3px] shrink-0" />
+                  Welcome at the cocktail hour
+                </li>
+              </ul>
+              {!past && (
+                <div className="rv mt-8">
+                  <Button href="/annual-symposium/register" variant="red" arrow>
+                    Register
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </Container>
+      </section>
+
       {/* Exhibit or sponsor */}
-      <section className="pt-12 md:pt-14">
+      <section>
         <Container>
           <div className="card-line rv flex flex-col gap-4 p-6 sm:p-7 md:flex-row md:items-center md:justify-between md:gap-10">
             <div>
@@ -129,65 +275,6 @@ export default function AnnualSymposiumPage() {
               </Button>
             </div>
           </div>
-        </Container>
-      </section>
-
-      {/* Agenda */}
-      {hasSchedule && (
-        <section className={`pad ${styles.agendaBand}`} id="agenda">
-          <Container>
-            <Agenda
-              schedule={annualSymposium.schedule}
-              overview={{
-                dateLabel: annualSymposium.dateLabel,
-                timeLabel: annualSymposium.timeLabel,
-                chair: annualSymposium.chair,
-                focus: annualSymposium.focus,
-                registerHref: past ? undefined : "/annual-symposium/register",
-              }}
-            />
-          </Container>
-        </section>
-      )}
-
-      {/* Bring your spouse + photo mosaic */}
-      <section className={`${styles.stay} on-dark`} aria-labelledby="stay-title">
-        <Container>
-          <div>
-            <div className={styles.stayHead}>
-              <h2 id="stay-title" className="rv">
-                Bring your spouse
-              </h2>
-              <p className="rv">
-                Make a weekend of it. Spouses and partners are welcome to join us for the breakfast
-                and the cocktail hour, and to enjoy the resort while you attend the sessions.
-              </p>
-            </div>
-
-            <VenueGallery photos={PHOTOS} featured={FEATURED}>
-              <div className={`${styles.welcome} rv`} style={{ transitionDelay: ".15s" }}>
-                <ul>
-                  <li>
-                    <Icon name="check" size={18} className="mt-[3px] shrink-0" />
-                    Welcome at the breakfast
-                  </li>
-                  <li>
-                    <Icon name="check" size={18} className="mt-[3px] shrink-0" />
-                    Welcome at the cocktail hour
-                  </li>
-                </ul>
-                {!past && (
-                  <Button href="/annual-symposium/register" variant="white" arrow>
-                    Register
-                  </Button>
-                )}
-              </div>
-            </VenueGallery>
-          </div>
-          <p className={`${styles.venueLine} rv`}>
-            <Icon name="pin" size={16} className="mt-[3px] shrink-0" />
-            {annualSymposium.location}
-          </p>
         </Container>
       </section>
 

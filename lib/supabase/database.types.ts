@@ -333,6 +333,7 @@ export type Database = {
           event_slug: string
           first_name: string
           guest_code: string | null
+          role_other: string | null
           guest_of: string | null
           id: string
           last_name: string
@@ -360,6 +361,7 @@ export type Database = {
           event_slug: string
           first_name: string
           guest_code?: string | null
+          role_other?: string | null
           guest_of?: string | null
           id?: string
           last_name: string
@@ -387,6 +389,7 @@ export type Database = {
           event_slug?: string
           first_name?: string
           guest_code?: string | null
+          role_other?: string | null
           guest_of?: string | null
           id?: string
           last_name?: string

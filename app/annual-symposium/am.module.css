@@ -478,3 +478,211 @@ button.tile:focus-visible {
     animation: none;
   }
 }
+
+/* Agenda page: a shorter photo header */
+.subhero::after {
+  background: linear-gradient(180deg, rgba(6, 22, 44, 0.82) 0%, rgba(6, 22, 44, 0.9) 100%);
+}
+.subInner {
+  position: relative;
+  z-index: 2;
+  padding-top: calc(var(--header-h) + 48px);
+  padding-bottom: 60px;
+}
+.subFacts {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 56px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  max-width: 760px;
+}
+.subFacts dt {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+}
+.subFacts dd {
+  margin-top: 2px;
+  font-size: 17.5px;
+  font-weight: 600;
+  color: #fff;
+}
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.jump a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--navy);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.jump a:hover {
+  border-color: var(--navy);
+  background: #f3f7fc;
+}
+.jump a span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media print {
+  .jump {
+    display: none;
+  }
+}
+
+/* Overview: the day at a glance */
+.dayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
+}
+.dayMeta {
+  margin-top: 14px;
+  max-width: 640px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--slate);
+}
+.day {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 48px;
+}
+.day > li {
+  padding-top: 22px;
+  border-top: 3px solid var(--navy);
+}
+.dayTime {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--slate);
+  font-variant-numeric: tabular-nums;
+}
+.day h3 {
+  margin-top: 4px;
+  font-family: var(--font-merriweather), Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--navy);
+}
+.day ul {
+  margin-top: 16px;
+}
+.day ul li {
+  border-top: 1px solid var(--line);
+}
+.day ul a {
+  display: block;
+  padding: 12px 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.day ul a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 900px) {
+  .day {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+/* Overview: the place */
+.stayKicker {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+}
+.welcome li span {
+  font-weight: 500;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+/* Overview: bring your spouse or partner */
+.guest {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 72px;
+  align-items: center;
+}
+.guestPhotos {
+  position: relative;
+  padding: 0 0 56px 0;
+  margin-right: 40px;
+}
+.guestMain,
+.guestInset {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #0b1420;
+}
+.guestMain {
+  aspect-ratio: 7 / 5;
+  box-shadow: 0 40px 70px -40px rgba(4, 22, 44, 0.55);
+}
+.guestInset {
+  position: absolute;
+  right: -40px;
+  bottom: 0;
+  width: 44%;
+  aspect-ratio: 7 / 5;
+  border: 6px solid #fff;
+  box-shadow: 0 30px 50px -30px rgba(4, 22, 44, 0.6);
+}
+.guestMain img,
+.guestInset img {
+  object-fit: cover;
+}
+.guestList {
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.guestList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.guestList svg {
+  color: #1c7a47;
+}
+@media (max-width: 960px) {
+  .guest {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .guestPhotos {
+    margin-right: 20px;
+    padding-bottom: 40px;
+  }
+  .guestInset {
+    right: -20px;
+  }
+}

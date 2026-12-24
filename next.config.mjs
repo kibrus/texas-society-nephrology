@@ -60,8 +60,8 @@ const nextConfig = {
       // The Annual Meeting became the Annual Symposium; keep old links working.
       { source: "/annual-meeting", destination: "/annual-symposium", statusCode: 301 },
       { source: "/annual-meeting/:path*", destination: "/annual-symposium/:path*", statusCode: 301 },
-      // The schedule now lives on the symposium page itself.
-      { source: "/annual-symposium/schedule", destination: "/annual-symposium#agenda", permanent: false },
+      // The schedule has its own page.
+      { source: "/annual-symposium/schedule", destination: "/annual-symposium/agenda", permanent: false },
     ];
   },
 };
