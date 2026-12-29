@@ -28,8 +28,12 @@ function parse(slot: SymposiumSlot) {
     detail: colon === -1 ? "" : heading.slice(colon + 2),
     speakers,
     moderators: slot.moderators ? slot.moderators.split(" · ") : [],
-    // A meal or the exhibit hall: no speaker expected.
-    isInterlude: speakers.length === 0 && /lunch|exhibit|poster|reception|breakfast/i.test(heading),
+    // A meal or the exhibit hall: no speaker expected. A sponsored lecture
+    // over a meal is still a talk.
+    isInterlude:
+      speakers.length === 0 &&
+      /lunch|exhibit|poster|reception|breakfast/i.test(heading) &&
+      !/lecture/i.test(heading),
   };
 }
 

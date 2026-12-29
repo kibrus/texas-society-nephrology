@@ -273,7 +273,7 @@ export function AnnualSymposiumBand() {
       return { time: row.time.split(" – ")[0], title, speaker };
     })
     // Talks with a named speaker (the welcome/introduction isn't a talk).
-    .filter((r) => r.speaker && !/^introduction$/i.test(r.title.trim()))
+    .filter((r) => r.speaker && !/introduction$/i.test(r.title.trim()))
     .slice(0, 3);
 
   return (
