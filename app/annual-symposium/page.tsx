@@ -97,7 +97,7 @@ export default function AnnualSymposiumPage() {
                 </Button>
               )}
               {hasSchedule && (
-                <Button href="/annual-symposium/agenda" variant="glass">
+                <Button href="/annual-symposium/agenda#schedule" variant="glass">
                   See the agenda
                 </Button>
               )}
@@ -146,7 +146,7 @@ export default function AnnualSymposiumPage() {
                 </p>
               </div>
               <div className="rv shrink-0">
-                <Button href="/annual-symposium/agenda" variant="navy" arrow>
+                <Button href="/annual-symposium/agenda#schedule" variant="navy" arrow>
                   See the full agenda
                 </Button>
               </div>

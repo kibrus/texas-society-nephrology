@@ -63,7 +63,8 @@ export default function AgendaPage() {
         </Container>
       </section>
 
-      <section className="pt-10 pb-24 md:pt-12">
+      {/* #schedule: where "See the full agenda" lands, past the photo */}
+      <section id="schedule" className="pt-10 pb-24 md:pt-12">
         <Container>
           <nav className={styles.jump} aria-label="Jump to part of the day">
             {parts.map((p) => (

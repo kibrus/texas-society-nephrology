@@ -692,7 +692,9 @@ button.tile:focus-visible {
 .hero {
   display: flex;
   align-items: flex-end;
-  min-height: 43.75vw; /* 7 / 16 of the width */
+  /* 7 / 16 of the width, but never more than a little over half the screen,
+     so on a large monitor what follows the photo is still in view. */
+  min-height: min(43.75vw, 56vh);
 }
 .subhero {
   display: block;
@@ -752,7 +754,7 @@ button.tile:focus-visible {
 /* Agenda page: the same photo shape as the overview. */
 .subhero {
   display: flex;
-  min-height: 43.75vw;
+  min-height: min(43.75vw, 56vh);
 }
 .subhero::after {
   background:
