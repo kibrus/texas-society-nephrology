@@ -62,7 +62,7 @@ export function TicketCards() {
 
         <li className={`${j.plan} ${j.planCode} ${j.planWide}`}>
           <h2 className={j.planName}>{t.title}</h2>
-          <p className={j.planFor}>{t.detail}</p>
+          <p className={j.planFor} aria-hidden="true" />
           <div className={j.planPrice} aria-hidden="true" />
           <ul className={j.planList}>
             {INCLUDED.map((line) => (
