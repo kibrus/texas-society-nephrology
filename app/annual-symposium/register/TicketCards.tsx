@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button, Icon } from "@/components/ui";
 import { journeyStyles as j } from "@/components/symposium/Journey";
-import { CODE_TICKETS, HIDDEN_TICKET_CARDS, PAID_TICKETS, usd } from "@/lib/symposium";
+import { CODE_TICKET, PAID_TICKETS, usd } from "@/lib/symposium";
 
 // Step 1 of registration: one tall card per ticket, like a pricing page. Each
 // card's button opens the form for that ticket.
@@ -11,14 +11,18 @@ const INCLUDED = [
   "Exhibit and poster session with sponsored lunch",
 ];
 
-const formFor = (ticket: string) => `/annual-symposium/register?ticket=${ticket}`;
+const formFor = (ticket: string) =>
+  `/annual-symposium/register?ticket=${ticket}`;
 
 export function TicketCards() {
-  const codeCards = CODE_TICKETS.filter((t) => !HIDDEN_TICKET_CARDS.includes(t.id));
-  const count = PAID_TICKETS.length + codeCards.length;
+  const t = CODE_TICKET;
+  const count = PAID_TICKETS.length + 1;
   return (
     <>
-      <ul className={j.plans} style={{ "--plan-count": count } as React.CSSProperties}>
+      <ul
+        className={j.plans}
+        style={{ "--plan-count": count } as React.CSSProperties}
+      >
         {PAID_TICKETS.map((t) => {
           const saving = t.nonMember - t.member;
           return (
@@ -56,44 +60,40 @@ export function TicketCards() {
           );
         })}
 
-        {codeCards.map((t) => (
-          <li
-            key={t.id}
-            className={`${j.plan} ${j.planCode} ${codeCards.length === 1 ? j.planWide : ""}`}
-          >
-            <h2 className={j.planName}>{t.title}</h2>
-            <p className={j.planFor}>{t.detail}</p>
-            <div className={j.planPrice}>
-              <span className={j.planAmount}>Free</span>
-              <span className={j.planUnit}>With your registration code</span>
-              <p className={j.planMember}>
-                <span>Payment</span>
-                <b>None</b>
-              </p>
-            </div>
-            <ul className={j.planList}>
-              {INCLUDED.map((line) => (
-                <li key={line}>
-                  <Icon name="check" size={17} />
-                  {line}
-                </li>
-              ))}
-              <li>
-                <Icon name="lock" size={17} />
-                You enter your code on the next step.
+        <li className={`${j.plan} ${j.planCode} ${j.planWide}`}>
+          <h2 className={j.planName}>{t.title}</h2>
+          <p className={j.planFor}>{t.detail}</p>
+          <div className={j.planPrice}>
+            <span className={j.planAmount}>Free</span>
+            <span className={j.planUnit}>With your registration code</span>
+            <p className={j.planMember}>
+              <span>Payment</span>
+              <b>None</b>
+            </p>
+          </div>
+          <ul className={j.planList}>
+            {INCLUDED.map((line) => (
+              <li key={line}>
+                <Icon name="check" size={17} />
+                {line}
               </li>
-            </ul>
-            <div className={j.planCta}>
-              <Button href={formFor(t.id)} variant="white" arrow>
-                Continue<span className="sr"> as {t.title}</span>
-              </Button>
-            </div>
-          </li>
-        ))}
+            ))}
+            <li>
+              <Icon name="lock" size={17} />
+              You enter your code on the next step.
+            </li>
+          </ul>
+          <div className={j.planCta}>
+            <Button href={formFor(t.id)} variant="white" arrow>
+              Continue<span className="sr"> with a registration code</span>
+            </Button>
+          </div>
+        </li>
       </ul>
       <p className={j.plansNote}>
-        Already a TSN member? Choose your ticket and you will get the member price on the next
-        step. Questions? <Link href="/contact">Contact us</Link>.
+        Already a TSN member? Choose your ticket and you will get the member
+        price on the next step. Questions?{" "}
+        <Link href="/contact">Contact us</Link>.
       </p>
     </>
   );

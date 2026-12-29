@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui";
 import { Summary, journeyStyles as j } from "@/components/symposium/Journey";
 import type { Profession } from "@/lib/membership";
 import {
-  CODE_TICKETS,
+  CODE_TICKET,
   PAID_TICKETS,
   OTHER_ROLE,
   OTHER_ROLE_LABEL,
@@ -36,7 +36,7 @@ const RATE_NOTES: Record<MembershipChoice, string> = {
   join: "TSN member rate, with a new membership",
 };
 
-const isCodeTicket = (t: TicketCard | "") => t === "sponsor" || t === "host_institution";
+const isCodeTicket = (t: TicketCard | "") => t === CODE_TICKET.id;
 
 function SectionTitle({ n, children }: { n: number; children: ReactNode }) {
   return (
@@ -66,14 +66,13 @@ function Submit({ label, className = "" }: { label: string; className?: string }
 
 export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard }) {
   const [state, formAction] = useFormState(register, initialState);
-  // The ticket was chosen on the cards page. It only changes here when a code
-  // belongs to the other code ticket.
-  const [ticket, setTicket] = useState<TicketCard | "">(initialTicket);
+  // The ticket was chosen on the cards page.
+  const ticket: TicketCard | "" = initialTicket;
   const [role, setRole] = useState<Profession | typeof OTHER_ROLE | "">(
     initialTicket === "physician" ? "md_do" : "",
   );
   const [choice, setChoice] = useState<MembershipChoice>("non_member");
-  // Registration code (sponsor guests, host institution): free ticket.
+  // Registration code: free ticket. The code says whose guest this is.
   const [code, setCode] = useState("");
   const [guestOf, setGuestOf] = useState<string | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -101,8 +100,6 @@ export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard 
       setCodeError(result.error);
     } else {
       setGuestOf(result.guestOf);
-      // A sponsor code typed under the other card: move to the right card.
-      setTicket(result.kind);
     }
   }
 
@@ -140,7 +137,7 @@ export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard 
         ? "Complete registration"
         : "Continue to payment";
 
-  const codeCard = CODE_TICKETS.find((t) => t.id === ticket);
+  const codeCard = codeTicket ? { title: CODE_TICKET.formTitle } : undefined;
   const summaryTicket = codeCard
     ? codeCard.title
     : paid
@@ -245,7 +242,7 @@ export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard 
                 {guest ? (
                   <p className="mt-3 flex items-start gap-2 rounded-[10px] bg-[#e7f6ec] px-3.5 py-2.5 text-[15px] font-semibold text-[#0a6b34]">
                     <Icon name="check" size={17} className="mt-[2px] shrink-0" />
-                    Code applied. {guestOf}. Your ticket is free.
+                    Code applied. Your ticket is free.
                   </p>
                 ) : codeError ? (
                   <div className="mt-3">

@@ -79,13 +79,15 @@ export function usd(cents: number): string {
   return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
 }
 
-// Registration codes (sponsors, host institution) make the ticket free.
-export type GuestKind = "sponsor" | "host_institution";
+// Registration codes (sponsors, host institution, TSN's own guests) make the
+// ticket free.
+export type GuestKind = "sponsor" | "host_institution" | "guest";
 
 export const REGISTRATION_TYPE_LABELS: Record<string, string> = {
   standard: "Standard",
   sponsor: "Sponsor guest",
   host_institution: "Host institution",
+  guest: "Complimentary guest",
 };
 
 // "Sponsor guest: Acme" / "Host institution: UT/UH San Antonio"; "" for standard.
@@ -94,11 +96,11 @@ export function guestLabel(type: string, guestOf: string | null): string {
   return `${REGISTRATION_TYPE_LABELS[type] ?? type}: ${guestOf}`;
 }
 
-// The ticket cards on the registration form: three paid tickets and two that
-// need a registration code. `group` ties a paid card to its roles and prices.
+// The ticket cards on the registration form: three paid tickets and one for
+// anyone with a registration code. `group` ties a paid card to its roles and prices.
 export const HOST_INSTITUTION_NAME = "UT/UH San Antonio";
 
-export type TicketCard = "physician" | "clinician" | "trainee" | "sponsor" | "host_institution";
+export type TicketCard = "physician" | "clinician" | "trainee" | "code";
 
 export const PAID_TICKETS: {
   id: Group;
@@ -122,19 +124,12 @@ export const PAID_TICKETS: {
   },
 ];
 
-// Code tickets left off the ticket cards page. They still work: the
-// direct link (/annual-symposium/register?ticket=sponsor) still opens the form.
-export const HIDDEN_TICKET_CARDS: GuestKind[] = ["sponsor", "host_institution"];
-
-export const CODE_TICKETS: { id: GuestKind; title: string; detail: string }[] = [
-  {
-    id: "sponsor",
-    title: "Sponsor or exhibitor guest",
-    detail: "Complimentary with the code TSN gave your company",
-  },
-  {
-    id: "host_institution",
-    title: HOST_INSTITUTION_NAME,
-    detail: "Complimentary for the host institution, with its code",
-  },
-];
+// One card for everyone with a registration code. It names no group: the code
+// itself says whose guest the person is.
+export const CODE_TICKET = {
+  id: "code" as const,
+  title: "Have a registration code?",
+  detail: "Complimentary registration with the code TSN gave you",
+  // Shown on the form once this ticket is chosen.
+  formTitle: "Registration with a code",
+};

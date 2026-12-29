@@ -8,13 +8,15 @@ import {
 } from "@/components/symposium/Journey";
 import { annualSymposium } from "@/lib/site";
 import { isPastDate } from "@/lib/content";
-import { CODE_TICKETS, PAID_TICKETS, type TicketCard } from "@/lib/symposium";
+import { CODE_TICKET, PAID_TICKETS, type TicketCard } from "@/lib/symposium";
 import { RegistrationForm } from "./RegistrationForm";
 import { TicketCards } from "./TicketCards";
 
 export const metadata = { title: "Register · TSN Annual Symposium" };
 
-const TICKETS = [...PAID_TICKETS, ...CODE_TICKETS].map((t) => t.id as TicketCard);
+const TICKETS: TicketCard[] = [...PAID_TICKETS.map((t) => t.id), CODE_TICKET.id];
+// Links shared before there was one code card.
+const OLD_CODE_LINKS = ["sponsor", "host_institution"];
 
 // Step 1 (no ticket yet): the ticket cards. Step 2 (?ticket=...): the form.
 export default function RegisterPage({
@@ -23,7 +25,8 @@ export default function RegisterPage({
   searchParams: { ticket?: string | string[] };
 }) {
   const past = isPastDate(annualSymposium.isoDate);
-  const asked = [searchParams.ticket].flat()[0];
+  const first = [searchParams.ticket].flat()[0];
+  const asked = first && OLD_CODE_LINKS.includes(first) ? CODE_TICKET.id : first;
   const ticket = TICKETS.find((t) => t === asked);
 
   if (past) {
@@ -52,7 +55,7 @@ export default function RegisterPage({
     );
   }
 
-  const code = CODE_TICKETS.some((t) => t.id === ticket);
+  const code = ticket === CODE_TICKET.id;
   return (
     <JourneyShell
       title="Your details"
