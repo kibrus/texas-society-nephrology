@@ -129,7 +129,7 @@ export const PAID_TICKETS: {
 export const CODE_TICKET = {
   id: "code" as const,
   title: "Have a registration code?",
-  detail: "Complimentary registration with the code TSN gave you",
+  detail: "For guests who received a code from TSN",
   // Shown on the form once this ticket is chosen.
   formTitle: "Registration with a code",
 };

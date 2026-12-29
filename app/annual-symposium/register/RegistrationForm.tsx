@@ -192,7 +192,7 @@ export function RegistrationForm({ initialTicket }: { initialTicket: TicketCard 
               <p className="mt-0.5 text-[14.5px] text-slate">
                 {paid
                   ? `Non-member ${usd(paid.nonMember)}, TSN member ${paid.member === 0 ? "free" : usd(paid.member)}`
-                  : "Free with a registration code"}
+                  : "Enter the code TSN gave you"}
               </p>
             </div>
             <Link
