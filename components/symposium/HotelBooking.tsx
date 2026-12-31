@@ -33,6 +33,16 @@ function Photos() {
   );
 }
 
+// The block is small: say so wherever the rate is shown.
+function Limited() {
+  return (
+    <p className="mt-4 flex items-start gap-2.5 rounded-[12px] border border-[#e6c36a] bg-[#fff8e6] px-4 py-3 text-[15.5px] font-semibold leading-relaxed text-ink">
+      <Icon name="clock" size={18} className="mt-[3px] shrink-0" />
+      {hotel.limited}
+    </p>
+  );
+}
+
 // The two ways to reserve: online, or by phone with the group code.
 function Options() {
   return (
@@ -87,6 +97,7 @@ export function HotelSummary({ headingId = "hotel-title" }: { headingId?: string
         {hotel.offerTitle}
       </h2>
       <p className="mt-3 text-[16.5px] leading-relaxed text-slate">{hotel.offer}</p>
+      <Limited />
       <div className="mt-5">
         <Rates />
       </div>
@@ -112,6 +123,7 @@ export function HotelDetails() {
     <div>
       <Photos />
       <p className="mt-7 text-[17.5px] leading-relaxed text-ink">{hotel.offer}</p>
+      <Limited />
 
       <h2 className={h3}>How to reserve</h2>
       <p className={body}>{hotel.intro}</p>

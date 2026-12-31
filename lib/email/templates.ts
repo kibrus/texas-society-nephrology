@@ -376,7 +376,12 @@ function hotelHtml(): string {
   const h3 = (s: string) =>
     `<h3 style="font-size:14px;margin:20px 0 8px;color:#0D1F3C;">${escapeHtml(s)}</h3>`;
   return `
-    <h2 style="font-size:16px;margin:0 0 12px;color:#0D1F3C;">Book your room at the resort</h2>
+    <div style="background:#0D1F3C;border-radius:10px;padding:20px 22px;margin:0 0 12px;">
+      <div style="font-size:14px;font-weight:600;color:#C9D8EA;">Special hotel rate for symposium guests</div>
+      <div style="font-size:30px;line-height:1.2;font-weight:700;color:#ffffff;margin:4px 0 6px;">${hotel.rate}</div>
+      <div style="font-size:13px;line-height:1.5;color:#C9D8EA;">${escapeHtml(annualSymposium.location.split(",")[0])}. Book by ${hotel.deadlineLabel}.</div>
+    </div>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;background:#FFF8E6;border:1px solid #E6C36A;border-radius:8px;padding:10px 14px;font-weight:600;">${escapeHtml(hotel.limited)}</p>
     ${photo("courtyard-dusk", "The resort courtyard and fountains lit up at dusk", 464)}
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:8px 0 16px;"><tr>
       <td style="width:50%;padding-right:4px;">${photo("guest-room-twin", "A guest room with two beds and a dining table", 228)}</td>
@@ -400,7 +405,9 @@ function hotelHtml(): string {
 
 function hotelText(): string[] {
   return [
-    "Book your room at the resort",
+    `Special hotel rate for symposium guests: ${hotel.rate}`,
+    hotel.limited,
+    "",
     hotel.intro,
     `Booking link: ${hotel.bookingUrl}`,
     "",
@@ -425,9 +432,9 @@ function hotelText(): string[] {
 
 // Sent right after the ticket email: where and how to book a room.
 export function symposiumHotelEmail(args: { firstName: string }): Email {
-  const message = `Now that you are registered for the ${annualSymposium.title}, you can book your room at ${annualSymposium.location.split(",")[0]} at the TSN group rate. The group rate ends ${hotel.deadlineLabel}.`;
+  const message = `Now that you are registered for the ${annualSymposium.title}, you can book your room at the resort at the special rate for symposium guests.`;
   const html = layout({
-    heading: "Book your room for the symposium",
+    heading: `Special hotel rate: ${hotel.rate}`,
     bodyHtml: `
     <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Hi ${escapeHtml(args.firstName)},</p>
     <p style="font-size:14px;line-height:1.6;margin:0 0 20px;">${escapeHtml(message)}</p>
@@ -435,7 +442,7 @@ export function symposiumHotelEmail(args: { firstName: string }): Email {
     footer: "You received this email because you registered for the TSN Annual Symposium.",
   });
   const text = [`Hi ${args.firstName},`, "", message, "", ...hotelText()].join("\n");
-  return { subject: `Book your room: TSN ${annualSymposium.title}`, html, text };
+  return { subject: `Special hotel rate, ${hotel.rate}: TSN ${annualSymposium.title}`, html, text };
 }
 
 // Ticket confirmation, sent to everyone who registers for the symposium.

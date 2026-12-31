@@ -89,7 +89,7 @@ export function TicketCards() {
       </ul>
       <p className={j.plansNote}>
         <strong>Staying overnight?</strong> Symposium guests get a special
-        hotel rate at the resort, {HOTEL_RATE}.{" "}
+        hotel rate at the resort, {HOTEL_RATE}. {annualSymposium.hotel.limited}{" "}
         <Link href="/annual-symposium/hotel">Read more about the hotel</Link>.
       </p>
       <p className={j.plansNote}>

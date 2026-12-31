@@ -208,6 +208,9 @@ export const annualSymposium = {
     phoneHref: "tel:+12105586500",
     // The offer, as shown on the site. The rate is the resort's group rate.
     offerTitle: "Special hotel rate for symposium guests",
+    rate: "$189 per night",
+    // The room block is small (see the resort's table).
+    limited: "Rooms at this rate are limited and are first come, first served, so book early.",
     offer:
       "Symposium guests get the TSN group rate at the resort: $189 per night for the nights of Friday, March 26 and Saturday, March 27, 2027. Book by February 24, 2027.",
     groupName: "Texas Society of Nephrology",
