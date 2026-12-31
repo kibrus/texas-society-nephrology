@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Button, Icon } from "@/components/ui";
 import { journeyStyles as j } from "@/components/symposium/Journey";
 import { CODE_TICKET, PAID_TICKETS, usd } from "@/lib/symposium";
+import { annualSymposium } from "@/lib/site";
+
+const HOTEL_RATE = annualSymposium.hotel.rooms[0].rate;
 
 // Step 1 of registration: one tall card per ticket, like a pricing page. Each
 // card's button opens the form for that ticket.
@@ -9,6 +12,7 @@ import { CODE_TICKET, PAID_TICKETS, usd } from "@/lib/symposium";
 const INCLUDED = [
   "Full-day program with the keynote and all sessions",
   "Exhibit and poster session with sponsored lunch",
+  "Special hotel rate at the resort",
 ];
 
 const formFor = (ticket: string) =>
@@ -83,6 +87,11 @@ export function TicketCards() {
           </div>
         </li>
       </ul>
+      <p className={j.plansNote}>
+        <strong>Staying overnight?</strong> Symposium guests get a special
+        hotel rate at the resort, {HOTEL_RATE}.{" "}
+        <Link href="/annual-symposium/hotel">Read more about the hotel</Link>.
+      </p>
       <p className={j.plansNote}>
         Already a TSN member? Choose your ticket and you will get the member
         price on the next step. Questions?{" "}

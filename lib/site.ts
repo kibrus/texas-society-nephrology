@@ -66,6 +66,7 @@ export const navigation: NavItem[] = [
       { label: "Overview", href: "/annual-symposium", phase: 1 },
       { label: "Register", href: "/annual-symposium/register", phase: 1 },
       { label: "Agenda", href: "/annual-symposium/agenda", phase: 1 },
+      { label: "Hotel", href: "/annual-symposium/hotel", phase: 1 },
       { label: "Abstract Submission", href: "/annual-symposium/abstracts", phase: 1 },
     ],
   },
@@ -199,6 +200,50 @@ export const annualSymposium = {
   isoDate: "2027-03-27",
   timeLabel: "8:45 AM – 5:00 PM",
   location: "Signia by Hilton La Cantera Resort & Spa, 16641 La Cantera Parkway, San Antonio, Texas 78256",
+  // Room block at the resort. The wording is the resort's own; do not reword
+  // the policies.
+  hotel: {
+    bookingUrl: "https://book.passkey.com/gt/221950531?gtid=e21be5808f94c0f6c8b848d1d23a2e3a",
+    phone: "210-558-6500",
+    phoneHref: "tel:+12105586500",
+    // The offer, as shown on the site. The rate is the resort's group rate.
+    offerTitle: "Special hotel rate for symposium guests",
+    offer:
+      "Symposium guests get the TSN group rate at the resort: $189 per night for the nights of Friday, March 26 and Saturday, March 27, 2027. Book by February 24, 2027.",
+    groupName: "Texas Society of Nephrology",
+    groupCode: "90R",
+    deadlineLabel: "February 24, 2027",
+    intro: "Guests may make their reservations online using the booking link below.",
+    byPhone:
+      "Guests who prefer to book by phone may contact the resort's in-house Reservations Team at 210-558-6500. When calling, guests should reference the Texas Society of Nephrology and provide the group code 90R.",
+    card: "A credit card will be required at the time of booking to guarantee the reservation.",
+    policies: [
+      {
+        title: "Cancellations",
+        text: "Reservations canceled within 3 days of arrival will be subject to a penalty equal to one night's room and tax or half of the total room and tax for the reservation, whichever is greater.",
+      },
+      {
+        title: "No-Shows",
+        text: "Guests who fail to check in on their scheduled arrival date will be subject to a penalty equal to one night's room and tax or half of the total room and tax for the reservation, whichever is greater.",
+      },
+      {
+        title: "Early Departures",
+        text: "Guests who depart prior to their scheduled departure date will be subject to a penalty equal to one night's room and tax or half of the remaining room and tax for the reservation, whichever is greater.",
+      },
+      // "Non-Payment by Guest" (master account) is left out on purpose: that is
+      // between TSN and the resort.
+    ],
+    // From the resort's room block table. Room counts are left out.
+    rooms: [
+      { type: "Deluxe King bedroom", rate: "$189 per night" },
+      { type: "Deluxe 2 Queen bedroom", rate: "$189 per night" },
+    ],
+    nights: "Group rate nights: Friday, March 26 and Saturday, March 27, 2027. Check out Sunday, March 28, 2027.",
+    roomBlock:
+      "Per the contract, the final date to secure room accommodations at the group rate is February 24, 2027. After this date, any unused rooms will be released back into the resort's general inventory. Additional reservations will be accepted based on rate and availability at the time of booking.",
+    billing:
+      "Per the contract, guests are responsible for their own room, tax, resort fee, and incidental charges. A credit card will be requested at check-in to cover these expenses.",
+  },
   chair: "Tareq Nassar, MD",
   focus: ["IgAN", "AMKD", "Complement", "CKDu"],
   planningCommittee: [

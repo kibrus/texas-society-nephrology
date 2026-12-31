@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Button, Icon } from "@/components/ui";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { HotelSummary } from "@/components/symposium/HotelBooking";
 import {
   GUEST_STEPS,
   JOURNEY_STEPS,
@@ -191,12 +192,16 @@ export default async function ConfirmationPage({
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/annual-symposium" variant="red" arrow>
+            <Button href="/annual-symposium" variant="outline" arrow>
               Back to the symposium
             </Button>
             <Button href={calendarUrl()} variant="outline">
               <Icon name="calendar" size={17} /> Add to Google Calendar
             </Button>
+          </div>
+
+          <div className="mt-9 border-t border-line pt-8">
+            <HotelSummary />
           </div>
         </JourneyPanel>
         {summary}

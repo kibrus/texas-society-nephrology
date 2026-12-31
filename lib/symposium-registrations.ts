@@ -5,7 +5,11 @@ import type { Database } from "@/lib/supabase/database.types";
 import { serverEnv } from "@/lib/env/server";
 import { STRIPE_LIVEMODE } from "@/lib/stripe/server";
 import { sendTransactionalEmail } from "@/lib/email/send";
-import { symposiumStaffEmail, symposiumTicketEmail } from "@/lib/email/templates";
+import {
+  symposiumHotelEmail,
+  symposiumStaffEmail,
+  symposiumTicketEmail,
+} from "@/lib/email/templates";
 import { registrationReceiptPdf } from "@/lib/receipts";
 import {
   REGISTRATION_TYPE_LABELS,
@@ -187,6 +191,13 @@ async function sendEmails(reg: Registration): Promise<void> {
       to: reg.email,
       ...symposiumTicketEmail(details),
       ...(pdf ? { attachments: [{ filename: pdfName, content: pdf }] } : {}),
+    });
+    // A second email, right away, about booking a room at the resort.
+    await sendTransactionalEmail({
+      dedupeKey: `symposium_hotel:${reg.id}`,
+      type: "symposium_hotel",
+      to: reg.email,
+      ...symposiumHotelEmail({ firstName: reg.first_name }),
     });
   }
 

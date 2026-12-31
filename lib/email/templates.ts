@@ -361,6 +361,83 @@ export function symposiumCodeEmail(args: { code: string; minutes: number }): Ema
   return { subject, html, text };
 }
 
+const { hotel } = annualSymposium;
+const p = (s: string) =>
+  `<p style="font-size:14px;line-height:1.6;margin:0 0 12px;">${escapeHtml(s)}</p>`;
+// JPG copies of the resort's photos: some mail apps do not show WebP.
+const HOTEL_PHOTOS = `${SITE}/images/site/annual-meeting/resort/email`;
+const photo = (name: string, alt: string, width: number) =>
+  `<a href="${hotel.bookingUrl}"><img src="${HOTEL_PHOTOS}/${name}.jpg" alt="${escapeHtml(alt)}" width="${width}" style="display:block;width:100%;max-width:${width}px;height:auto;border:0;border-radius:8px;" /></a>`;
+const bookButton = `<p style="margin:16px 0;"><a href="${hotel.bookingUrl}" style="background:#1A56A0;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:6px;display:inline-block;">Book your room</a></p>`;
+
+// Room booking at the resort, in the resort's own words. Used in the ticket
+// email and the hotel email.
+function hotelHtml(): string {
+  const h3 = (s: string) =>
+    `<h3 style="font-size:14px;margin:20px 0 8px;color:#0D1F3C;">${escapeHtml(s)}</h3>`;
+  return `
+    <h2 style="font-size:16px;margin:0 0 12px;color:#0D1F3C;">Book your room at the resort</h2>
+    ${photo("courtyard-dusk", "The resort courtyard and fountains lit up at dusk", 464)}
+    <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:8px 0 16px;"><tr>
+      <td style="width:50%;padding-right:4px;">${photo("guest-room-twin", "A guest room with two beds and a dining table", 228)}</td>
+      <td style="width:50%;padding-left:4px;">${photo("pool-cabana", "Loungers and a shaded bar beside a pool", 228)}</td>
+    </tr></table>
+    ${p(hotel.intro)}
+    ${bookButton}
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Guests who prefer to book by phone may contact the resort's in-house Reservations Team at <a href="${hotel.phoneHref}" style="color:#0D1F3C;font-weight:700;">${hotel.phone}</a>. When calling, guests should reference the <strong>${escapeHtml(hotel.groupName)}</strong> and provide the group code <strong>${hotel.groupCode}</strong>.</p>
+    ${p(hotel.card)}
+    ${h3("Reservation Policies")}
+    ${hotel.policies.map((x) => `<p style="font-size:14px;line-height:1.6;margin:0 0 12px;"><strong>${escapeHtml(x.title)}</strong><br />${escapeHtml(x.text)}</p>`).join("")}
+    ${h3("Room Block Information")}
+    ${p(hotel.roomBlock)}
+    ${rowsHtml(hotel.rooms.map((r): [string, string] => [r.type, r.rate]))}
+    ${p(hotel.nights)}
+    ${h3("Billing Information")}
+    ${p(hotel.billing)}
+    ${bookButton}
+    <p style="font-size:14px;line-height:1.6;margin:0;"><a href="${SITE}/annual-symposium/hotel" style="color:#1A56A0;font-weight:600;">See the hotel page on the TSN website</a></p>`;
+}
+
+function hotelText(): string[] {
+  return [
+    "Book your room at the resort",
+    hotel.intro,
+    `Booking link: ${hotel.bookingUrl}`,
+    "",
+    hotel.byPhone,
+    "",
+    hotel.card,
+    "",
+    "Reservation Policies",
+    ...hotel.policies.flatMap((x) => ["", x.title, x.text]),
+    "",
+    "Room Block Information",
+    hotel.roomBlock,
+    ...hotel.rooms.map((r) => `${r.type}: ${r.rate}`),
+    hotel.nights,
+    "",
+    "Billing Information",
+    hotel.billing,
+    "",
+    `Hotel page: ${SITE}/annual-symposium/hotel`,
+  ];
+}
+
+// Sent right after the ticket email: where and how to book a room.
+export function symposiumHotelEmail(args: { firstName: string }): Email {
+  const message = `Now that you are registered for the ${annualSymposium.title}, you can book your room at ${annualSymposium.location.split(",")[0]} at the TSN group rate. The group rate ends ${hotel.deadlineLabel}.`;
+  const html = layout({
+    heading: "Book your room for the symposium",
+    bodyHtml: `
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Hi ${escapeHtml(args.firstName)},</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 20px;">${escapeHtml(message)}</p>
+    ${hotelHtml()}`,
+    footer: "You received this email because you registered for the TSN Annual Symposium.",
+  });
+  const text = [`Hi ${args.firstName},`, "", message, "", ...hotelText()].join("\n");
+  return { subject: `Book your room: TSN ${annualSymposium.title}`, html, text };
+}
+
 // Ticket confirmation, sent to everyone who registers for the symposium.
 export function symposiumTicketEmail(args: SymposiumDetails): Email {
   const message = `You are registered for the ${annualSymposium.fullTitle.replace(" – ", " ")} on ${annualSymposium.dateLabel}. More details will be shared soon.`;
@@ -389,8 +466,10 @@ export function symposiumTicketEmail(args: SymposiumDetails): Email {
     bodyHtml: `
     <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Hi ${escapeHtml(args.firstName)},</p>
     <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">${escapeHtml(message)}</p>
-    ${rowsHtml(rows)}`,
-    button: { label: "View the symposium page", url: `${SITE}/annual-symposium` },
+    ${rowsHtml(rows)}
+    <p style="margin:20px 0 0;"><a href="${SITE}/annual-symposium" style="color:#1A56A0;font-weight:600;font-size:14px;">View the symposium page</a></p>
+    <hr style="border:0;border-top:1px solid #E3EAF2;margin:24px 0;" />
+    ${hotelHtml()}`,
     footer: "You received this email because you registered for the TSN Annual Symposium.",
   });
   const text = [
@@ -401,6 +480,8 @@ export function symposiumTicketEmail(args: SymposiumDetails): Email {
     ...rows.map(([k, v]) => `${k}: ${v}`),
     "",
     `Symposium page: ${SITE}/annual-symposium`,
+    "",
+    ...hotelText(),
   ].join("\n");
   return { subject: `You are registered: TSN ${annualSymposium.title}`, html, text };
 }

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLink, Button, Container, Icon, Status } from "@/components/ui";
 import { agendaParts } from "@/components/events/Agenda";
+import { HotelSummary } from "@/components/symposium/HotelBooking";
 import { VENUE_NAME } from "@/components/symposium/Journey";
 import { VenueGallery, type VenuePhoto } from "@/components/symposium/VenueGallery";
 import { annualSymposium, callForAbstracts } from "@/lib/site";
@@ -205,13 +206,31 @@ export default function AnnualSymposiumPage() {
                   </span>
                 </li>
               </ul>
-              <Button href={MAP_URL} variant="white" external>
-                Get directions
-              </Button>
+              <div className="flex flex-wrap gap-3">
+                <Button href={MAP_URL} variant="white" external>
+                  Get directions
+                </Button>
+                {!past && (
+                  <Button href="#hotel" variant="glass">
+                    Book your room
+                  </Button>
+                )}
+              </div>
             </div>
           </VenueGallery>
         </Container>
       </section>
+
+      {/* Room booking and the resort's reservation policies */}
+      {!past && (
+        <section className="pad" id="hotel" aria-labelledby="hotel-title">
+          <Container>
+            <div className="card-line rv mx-auto max-w-[860px] p-7 sm:p-10">
+              <HotelSummary />
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* Bring your spouse or partner */}
       <section className="pad" aria-labelledby="stay-title">
