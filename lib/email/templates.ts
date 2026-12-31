@@ -49,9 +49,9 @@ function layout(opts: {
   return `<!doctype html>
 <html>
   <body style="margin:0;background:#F0F6FC;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0D1F3C;">
-    <div style="max-width:520px;margin:0 auto;padding:32px 24px;">
+    <div style="max-width:520px;margin:0 auto;padding:24px 10px;">
       <div style="font-size:13px;letter-spacing:0.08em;color:#5A6B7B;text-transform:uppercase;margin-bottom:8px;">Texas Society of Nephrology</div>
-      <div style="background:#ffffff;border-radius:12px;padding:28px;">
+      <div style="background:#ffffff;border-radius:12px;padding:24px 16px;">
         <h1 style="font-size:19px;margin:0 0 12px;color:#0D1F3C;">${escapeHtml(opts.heading)}</h1>
         ${opts.bodyHtml}
         ${button}
