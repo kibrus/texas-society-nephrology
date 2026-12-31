@@ -403,6 +403,28 @@ function hotelHtml(): string {
     <p style="font-size:14px;line-height:1.6;margin:0;"><a href="${SITE}/annual-symposium/hotel" style="color:#1A56A0;font-weight:600;">See the hotel page on the TSN website</a></p>`;
 }
 
+// Short version for the ticket email: the rate, the link, the phone and the
+// group code. The hotel email that follows has the rest.
+const HOTEL_MORE = "You will get another email with the full hotel details.";
+function hotelShortHtml(): string {
+  return `
+    <h2 style="font-size:16px;margin:0 0 8px;color:#0D1F3C;">Special hotel rate at the resort</h2>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Symposium guests can stay at the resort for <strong>${hotel.rate}</strong>. ${escapeHtml(hotel.limited)}</p>
+    ${bookButton}
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;">Or book by phone: call <a href="${hotel.phoneHref}" style="color:#0D1F3C;font-weight:700;">${hotel.phone}</a> and give the group code <strong>${hotel.groupCode}</strong>.</p>
+    ${p(HOTEL_MORE)}`;
+}
+
+function hotelShortText(): string[] {
+  return [
+    "Special hotel rate at the resort",
+    `Symposium guests can stay at the resort for ${hotel.rate}. ${hotel.limited}`,
+    `Booking link: ${hotel.bookingUrl}`,
+    `Or book by phone: call ${hotel.phone} and give the group code ${hotel.groupCode}.`,
+    HOTEL_MORE,
+  ];
+}
+
 function hotelText(): string[] {
   return [
     `Special hotel rate for symposium guests: ${hotel.rate}`,
@@ -476,7 +498,7 @@ export function symposiumTicketEmail(args: SymposiumDetails): Email {
     ${rowsHtml(rows)}
     <p style="margin:20px 0 0;"><a href="${SITE}/annual-symposium" style="color:#1A56A0;font-weight:600;font-size:14px;">View the symposium page</a></p>
     <hr style="border:0;border-top:1px solid #E3EAF2;margin:24px 0;" />
-    ${hotelHtml()}`,
+    ${hotelShortHtml()}`,
     footer: "You received this email because you registered for the TSN Annual Symposium.",
   });
   const text = [
@@ -488,7 +510,7 @@ export function symposiumTicketEmail(args: SymposiumDetails): Email {
     "",
     `Symposium page: ${SITE}/annual-symposium`,
     "",
-    ...hotelText(),
+    ...hotelShortText(),
   ].join("\n");
   return { subject: `You are registered: TSN ${annualSymposium.title}`, html, text };
 }

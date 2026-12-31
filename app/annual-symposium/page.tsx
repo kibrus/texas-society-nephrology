@@ -93,7 +93,7 @@ export default function AnnualSymposiumPage() {
             <p className={styles.lede}>{annualSymposium.summary}</p>
             <div className={styles.ctas}>
               {!past && (
-                <Button href="/annual-symposium/register" variant="white" arrow>
+                <Button href="/annual-symposium/register" variant="red" arrow>
                   Register
                 </Button>
               )}
