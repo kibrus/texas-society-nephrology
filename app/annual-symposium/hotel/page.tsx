@@ -55,11 +55,9 @@ export default function HotelPage() {
       </section>
 
       {/* #details: where links from other pages land, past the photo */}
-      <section id="details" className="pt-10 pb-24 md:pt-14">
+      <section id="details" className="pt-12 pb-24 md:pt-16">
         <Container>
-          <div className="mx-auto max-w-[820px]">
-            <HotelDetails />
-          </div>
+          <HotelDetails />
         </Container>
       </section>
     </>

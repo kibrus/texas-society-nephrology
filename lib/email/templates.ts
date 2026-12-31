@@ -381,7 +381,7 @@ function hotelHtml(): string {
       <div style="font-size:30px;line-height:1.2;font-weight:700;color:#ffffff;margin:4px 0 6px;">${hotel.rate}</div>
       <div style="font-size:13px;line-height:1.5;color:#C9D8EA;">${escapeHtml(annualSymposium.location.split(",")[0])}. Book by ${hotel.deadlineLabel}.</div>
     </div>
-    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;background:#FFF8E6;border:1px solid #E6C36A;border-radius:8px;padding:10px 14px;font-weight:600;">${escapeHtml(hotel.limited)}</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 12px;background:#EEF4FB;border-left:3px solid #1A56A0;border-radius:6px;padding:10px 14px;font-weight:600;color:#0D1F3C;">${escapeHtml(hotel.limited)}</p>
     ${photo("courtyard-dusk", "The resort courtyard and fountains lit up at dusk", 464)}
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:8px 0 16px;"><tr>
       <td style="width:50%;padding-right:4px;">${photo("guest-room-twin", "A guest room with two beds and a dining table", 228)}</td>

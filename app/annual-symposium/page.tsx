@@ -223,17 +223,17 @@ export default function AnnualSymposiumPage() {
 
       {/* Room booking and the resort's reservation policies */}
       {!past && (
-        <section className="pad" id="hotel" aria-labelledby="hotel-title">
+        <section className="pt-14 md:pt-20" id="hotel" aria-labelledby="hotel-title">
           <Container>
-            <div className="card-line rv mx-auto max-w-[860px] p-7 sm:p-10">
-              <HotelSummary />
+            <div className="rv">
+              <HotelSummary wide />
             </div>
           </Container>
         </section>
       )}
 
       {/* Bring your spouse or partner */}
-      <section className="pad" aria-labelledby="stay-title">
+      <section className="pb-[68px] pt-14 md:pb-[104px] md:pt-20" aria-labelledby="stay-title">
         <Container>
           <div className={styles.guest}>
             <div className={`${styles.guestPhotos} rv`}>
